@@ -1,0 +1,762 @@
+[
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "519",
+    "name": "Branco",
+    "family": "Brancos e Neutros",
+    "hex": "#FFFFFF",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "893",
+    "name": "Mineral",
+    "family": "Brancos e Neutros",
+    "hex": "#F0F5D8",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "903",
+    "name": "Creme",
+    "family": "Brancos e Neutros",
+    "hex": "#FCFAE7",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "835",
+    "name": "Saara",
+    "family": "Brancos e Neutros",
+    "hex": "#F0E8D4",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "892",
+    "name": "Pérola",
+    "family": "Amarelos",
+    "hex": "#FFF9DB",
+    "tint_strength": 0.8
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "817",
+    "name": "Areia",
+    "family": "Brancos e Neutros",
+    "hex": "#F4DDCA",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "808",
+    "name": "Amarelo Bebê",
+    "family": "Amarelos",
+    "hex": "#F9F7B7",
+    "tint_strength": 0.8
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "504",
+    "name": "Amarelo Limão",
+    "family": "Amarelos",
+    "hex": "#F5EE47",
+    "tint_strength": 0.8
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "895",
+    "name": "Melão",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#FBB046",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "505",
+    "name": "Amarelo Ouro",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#FDBA11",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "536",
+    "name": "Amarelo Cádmio",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#F79B38",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "564",
+    "name": "Amarelo Ocre",
+    "family": "Marrons e Terras",
+    "hex": "#DE9147",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "831",
+    "name": "Amêndoa",
+    "family": "Marrons e Terras",
+    "hex": "#DC6B40",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "929",
+    "name": "Amarelo Pêssego",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#FAE1D0",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "812",
+    "name": "Salmão Bebê",
+    "family": "Brancos e Neutros",
+    "hex": "#FCE3DA",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "929-2",
+    "name": "Areia Rosada",
+    "family": "Marrons e Terras",
+    "hex": "#F2B39C",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "518",
+    "name": "Salmão",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F69C82",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "801",
+    "name": "Tangerina",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F37640",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "576",
+    "name": "Cenoura",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F15B2A",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "517",
+    "name": "Laranja",
+    "family": "Vermelhos e Rosas",
+    "hex": "#EE3B23",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "541",
+    "name": "Vermelho Vivo",
+    "family": "Vermelhos e Rosas",
+    "hex": "#E6332B",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "813",
+    "name": "Rosa Bebê",
+    "family": "Brancos e Neutros",
+    "hex": "#FCE7E6",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "894",
+    "name": "Rosa Cotton",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F9C5C3",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "910",
+    "name": "Rosa Primavera",
+    "family": "Vermelhos e Rosas",
+    "hex": "#EFB2C5",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "537",
+    "name": "Rosa",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F8BFC7",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "909",
+    "name": "Tutti Frutti",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F6B3D1",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "542",
+    "name": "Rosa Escuro",
+    "family": "Vermelhos e Rosas",
+    "hex": "#ED9BB4",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "527",
+    "name": "Pink",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F2809A",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "828",
+    "name": "Rosa Antigo",
+    "family": "Vermelhos e Rosas",
+    "hex": "#F07682",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "586",
+    "name": "Coral",
+    "family": "Vermelhos e Rosas",
+    "hex": "#EC5D56",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "804",
+    "name": "Fuchsia",
+    "family": "Vermelhos e Rosas",
+    "hex": "#CD2C70",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "805",
+    "name": "Goiaba Queimada",
+    "family": "Vermelhos e Rosas",
+    "hex": "#CC4E57",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "827",
+    "name": "Roma",
+    "family": "Vermelhos e Rosas",
+    "hex": "#D52E3B",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "507",
+    "name": "Vermelho Fogo",
+    "family": "Vermelhos e Rosas",
+    "hex": "#E54A34",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "555",
+    "name": "Vermelho",
+    "family": "Vermelhos e Rosas",
+    "hex": "#D52A2B",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "508",
+    "name": "Vermelho Escarlate",
+    "family": "Vermelhos e Rosas",
+    "hex": "#AC2F33",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "550",
+    "name": "Púrpura",
+    "family": "Vermelhos e Rosas",
+    "hex": "#9A3E40",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "514",
+    "name": "Terra Queimada",
+    "family": "Marrons e Terras",
+    "hex": "#9C4A4E",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "826",
+    "name": "Cereja",
+    "family": "Vermelhos e Rosas",
+    "hex": "#9A373D",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "914",
+    "name": "Arandano",
+    "family": "Vermelhos e Rosas",
+    "hex": "#924049",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "565",
+    "name": "Vinho",
+    "family": "Vermelhos e Rosas",
+    "hex": "#673448",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "528",
+    "name": "Lilás",
+    "family": "Brancos e Neutros",
+    "hex": "#E6D0DF",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "915",
+    "name": "Orquídea",
+    "family": "Vermelhos e Rosas",
+    "hex": "#D7B1CC",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "581",
+    "name": "Rosa Ciclame",
+    "family": "Vermelhos e Rosas",
+    "hex": "#BF6E7F",
+    "tint_strength": 0.85
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "913",
+    "name": "Ameixa",
+    "family": "Vermelhos e Rosas",
+    "hex": "#874961",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "549",
+    "name": "Magenta",
+    "family": "Vermelhos e Rosas",
+    "hex": "#C24882",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "809",
+    "name": "Lilás Bebê",
+    "family": "Brancos e Neutros",
+    "hex": "#E9E5F0",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "587",
+    "name": "Lavanda",
+    "family": "Azuis",
+    "hex": "#BECCE8",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "916",
+    "name": "Violeta Gris",
+    "family": "Roxos e Lilases",
+    "hex": "#998FAB",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "516",
+    "name": "Violeta",
+    "family": "Roxos e Lilases",
+    "hex": "#9A77B4",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "918",
+    "name": "Roxo",
+    "family": "Azuis",
+    "hex": "#7368A7",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "917",
+    "name": "Violeta Escuro",
+    "family": "Roxos e Lilases",
+    "hex": "#68306D",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "540",
+    "name": "Violeta Cobalto",
+    "family": "Roxos e Lilases",
+    "hex": "#3D2F67",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "919",
+    "name": "Azul Agua",
+    "family": "Brancos e Neutros",
+    "hex": "#DDF2FD",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "579",
+    "name": "Azul Hortênsia",
+    "family": "Azuis",
+    "hex": "#B1DAE8",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "503",
+    "name": "Azul Celeste",
+    "family": "Azuis",
+    "hex": "#42B6E2",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "921",
+    "name": "Azul Bali",
+    "family": "Azuis",
+    "hex": "#80A7D2",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "825",
+    "name": "Azul Country",
+    "family": "Azuis",
+    "hex": "#8DA2CA",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "559",
+    "name": "Azul",
+    "family": "Azuis",
+    "hex": "#2C76B7",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "578",
+    "name": "Azul Intenso",
+    "family": "Azuis",
+    "hex": "#384898",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "501",
+    "name": "Azul Turquesa",
+    "family": "Azuis",
+    "hex": "#3C5383",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "824",
+    "name": "Azul Seco",
+    "family": "Azuis",
+    "hex": "#546078",
+    "tint_strength": 1.35
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "544",
+    "name": "Azul Marinho",
+    "family": "Azuis",
+    "hex": "#36456F",
+    "tint_strength": 1.35
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "897",
+    "name": "Verde Soft",
+    "family": "Brancos e Neutros",
+    "hex": "#F6F8D8",
+    "tint_strength": 0.75
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "820",
+    "name": "Verde Primavera",
+    "family": "Verdes",
+    "hex": "#E3EEC6",
+    "tint_strength": 1.0
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "898",
+    "name": "Verde Alecrim",
+    "family": "Amarelos",
+    "hex": "#D5E37E",
+    "tint_strength": 0.8
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "802",
+    "name": "Verde Maçã",
+    "family": "Amarelos",
+    "hex": "#A4BE39",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "570",
+    "name": "Verde Pistache",
+    "family": "Amarelos",
+    "hex": "#9CA447",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "510",
+    "name": "Verde Folha",
+    "family": "Verdes",
+    "hex": "#50B94C",
+    "tint_strength": 1.0
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "582",
+    "name": "Verde Grama",
+    "family": "Verdes",
+    "hex": "#287042",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "545",
+    "name": "Verde Oliva",
+    "family": "Amarelos",
+    "hex": "#6D7047",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "513",
+    "name": "Verde Musgo",
+    "family": "Verdes",
+    "hex": "#496836",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "571",
+    "name": "Verde Esmeralda",
+    "family": "Azuis",
+    "hex": "#004433",
+    "tint_strength": 1.35
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "821",
+    "name": "Verde Agua",
+    "family": "Azuis",
+    "hex": "#B8E0D6",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "577",
+    "name": "Turquesa",
+    "family": "Azuis",
+    "hex": "#53C3BE",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "822",
+    "name": "Verde Country",
+    "family": "Azuis",
+    "hex": "#0DA18B",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "803",
+    "name": "Acqua Marina",
+    "family": "Azuis",
+    "hex": "#85CAD1",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "823",
+    "name": "Azul Piscina",
+    "family": "Azuis",
+    "hex": "#1D96AC",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "904",
+    "name": "Ocre",
+    "family": "Marrons e Terras",
+    "hex": "#E3CD9D",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "525",
+    "name": "Camurça",
+    "family": "Marrons e Terras",
+    "hex": "#FDCF83",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "818",
+    "name": "Camurça Queimado",
+    "family": "Marrons e Terras",
+    "hex": "#DEB390",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "569",
+    "name": "Caramelo",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#B68031",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "539",
+    "name": "Siena Natural",
+    "family": "Marrons e Terras",
+    "hex": "#B6653C",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "932",
+    "name": "Telha",
+    "family": "Marrons e Terras",
+    "hex": "#C04037",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "506",
+    "name": "Cerâmica",
+    "family": "Marrons e Terras",
+    "hex": "#A74E42",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "585",
+    "name": "Capuccino",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#AF8F76",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "531",
+    "name": "Marrom",
+    "family": "Marrons e Terras",
+    "hex": "#AF6751",
+    "tint_strength": 0.95
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "526",
+    "name": "Marrom Escuro",
+    "family": "Marrons e Terras",
+    "hex": "#825648",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "896",
+    "name": "Rústico",
+    "family": "Marrons e Terras",
+    "hex": "#47321B",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "879",
+    "name": "Areia Lunar",
+    "family": "Cinzas e Pretos",
+    "hex": "#B6BEAF",
+    "tint_strength": 0.9
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "819",
+    "name": "Concreto",
+    "family": "Laranjas e Pêssegos",
+    "hex": "#A99A82",
+    "tint_strength": 1.05
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "551",
+    "name": "Sépia",
+    "family": "Marrons e Terras",
+    "hex": "#52483C",
+    "tint_strength": 1.25
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "933",
+    "name": "Cinza",
+    "family": "Cinzas e Pretos",
+    "hex": "#D2DADC",
+    "tint_strength": 0.9
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "530",
+    "name": "Grafite",
+    "family": "Cinzas e Pretos",
+    "hex": "#585A58",
+    "tint_strength": 1.15
+  },
+  {
+    "brand_line": "Acrilex Acrílica Fosca",
+    "code": "520",
+    "name": "Preto",
+    "family": "Cinzas e Pretos",
+    "hex": "#1D1B18",
+    "tint_strength": 1.6
+  }
+]

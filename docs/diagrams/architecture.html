@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitetura do Sistema · Mistura Tintas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f7f5f0;
+      --color-ink:    #1f2430;
+      --color-muted:  #525c6e;
+      --color-accent: #b84a27;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Arquitetura · Mistura Tintas</p>
+    <h1>Arquitetura Rust + Axum + Topcoat e Motor Beer-Lambert</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">Arquitetura do Sistema Mistura Tintas</title>
+        <desc id="architecture-desc">Fluxo entre o navegador do usuário, o servidor Rust com Axum, Topcoat, extrator de cores CIELAB e motor subtrativo Beer-Lambert de 10 bandas, e a persistência local em SQLite e disco.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#525c6e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b84a27"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2b5b9e"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f7f5f0"/>
+
+        <!-- ZONES (drawn first) -->
+        <!-- Zone 1: Client -->
+        <rect x="24" y="24" width="208" height="392" rx="8" fill="rgba(238,234,225,0.45)" stroke="#d4cfc4" stroke-width="0.8"/>
+        <rect x="40" y="28" width="128" height="16" rx="2" fill="#f7f5f0"/>
+        <text x="104" y="39" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CLIENTE · WEB</text>
+
+        <!-- Zone 2: Rust Server -->
+        <rect x="280" y="24" width="408" height="392" rx="8" fill="rgba(238,234,225,0.45)" stroke="#d4cfc4" stroke-width="0.8"/>
+        <rect x="296" y="28" width="188" height="16" rx="2" fill="#f7f5f0"/>
+        <text x="390" y="39" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SERVIDOR RUST · TOKIO</text>
+
+        <!-- Zone 3: Persistence -->
+        <rect x="736" y="24" width="200" height="392" rx="8" fill="rgba(238,234,225,0.45)" stroke="#d4cfc4" stroke-width="0.8"/>
+        <rect x="752" y="28" width="124" height="16" rx="2" fill="#f7f5f0"/>
+        <text x="814" y="39" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DADOS LOCAIS</text>
+
+        <!-- ARROWS (drawn before nodes) -->
+        <!-- 1. Browser -> Router Axum (HTTP/HTTPS) -->
+        <line x1="212" y1="220" x2="300" y2="220" stroke="#2b5b9e" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="228" y="198" width="56" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="256" y="208" fill="#2b5b9e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP</text>
+
+        <!-- 2. Router Axum -> Extrator CIELAB (up-right L-path) -->
+        <path d="M 380,180 V 116 Q 380,108 388,108 H 484" fill="none" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="396" y="86" width="76" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="434" y="96" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">UPLOAD IMG</text>
+
+        <!-- 3. Router Axum -> Motor Kubelka-Munk (down-right L-path, focal accent) -->
+        <path d="M 380,260 V 324 Q 380,332 388,332 H 484" fill="none" stroke="#b84a27" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="396" y="340" width="80" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="436" y="350" fill="#b84a27" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CORES ALVO</text>
+
+        <!-- 4. Extrator CIELAB -> Motor Kubelka-Munk (vertical down) -->
+        <line x1="576" y1="148" x2="576" y2="292" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="584" y="212" width="76" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="622" y="222" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PALETA LAB</text>
+
+        <!-- 5. Extrator CIELAB -> Uploads locais (horizontal right) -->
+        <line x1="668" y1="108" x2="756" y2="108" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="684" y="86" width="56" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="712" y="96" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PNG</text>
+
+        <!-- 6. Motor Kubelka-Munk -> SQLite (horizontal right) -->
+        <line x1="668" y1="332" x2="756" y2="332" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="680" y="310" width="64" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="712" y="320" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SQLX</text>
+
+        <!-- NODES -->
+        <!-- Node 1: Browser / PWA (input) -->
+        <rect x="44" y="180" width="168" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="44" y="180" width="168" height="80" rx="6" fill="rgba(82,92,110,0.08)" stroke="#525c6e" stroke-width="1"/>
+        <rect x="56" y="190" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="78" y="200" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">INPUT</text>
+        <text x="56" y="226" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">App Web / Celular</text>
+        <text x="56" y="244" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Tailwind + Prato UI</text>
+
+        <!-- Node 2: Router Axum (backend) -->
+        <rect x="300" y="180" width="160" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="300" y="180" width="160" height="80" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <rect x="312" y="190" width="52" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="338" y="200" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SERVER</text>
+        <text x="312" y="226" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Axum + Topcoat</text>
+        <text x="312" y="244" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Sessões + argon2</text>
+
+        <!-- Node 3: Extrator CIELAB (backend) -->
+        <rect x="484" y="68" width="184" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="484" y="68" width="184" height="80" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <rect x="496" y="78" width="56" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="524" y="88" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">IMAGEM</text>
+        <text x="496" y="114" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Extrator CIELAB</text>
+        <text x="496" y="132" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">k-means++ + conta-gotas</text>
+
+        <!-- Node 4: Motor Subtrativo Beer-Lambert (FOCAL) -->
+        <rect x="484" y="292" width="184" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="484" y="292" width="184" height="80" rx="6" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/>
+        <rect x="496" y="302" width="52" height="14" rx="2" fill="#f7f5f0" stroke="#b84a27" stroke-width="0.8"/>
+        <text x="522" y="312" fill="#b84a27" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">MOTOR</text>
+        <text x="496" y="338" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Beer-Lambert 10b</text>
+        <text x="496" y="356" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Gotas + % + CIEDE2000</text>
+
+        <!-- Node 5: Uploads locais (store) -->
+        <rect x="756" y="68" width="160" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="756" y="68" width="160" height="80" rx="6" fill="rgba(31,36,48,0.05)" stroke="#525c6e" stroke-width="1"/>
+        <rect x="768" y="78" width="52" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="794" y="88" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ARQUIVO</text>
+        <text x="768" y="114" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Fotos Projetos</text>
+        <text x="768" y="132" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Max 800px · disco</text>
+
+        <!-- Node 6: SQLite WAL (store) -->
+        <rect x="756" y="292" width="160" height="80" rx="6" fill="#f7f5f0"/>
+        <rect x="756" y="292" width="160" height="80" rx="6" fill="rgba(31,36,48,0.05)" stroke="#525c6e" stroke-width="1"/>
+        <rect x="768" y="302" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="790" y="312" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BANCO</text>
+        <text x="768" y="338" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">SQLite (WAL)</text>
+        <text x="768" y="356" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">95 Acrilex + Bancadas</text>
+
+        <!-- LEGEND STRIP (bottom) -->
+        <line x1="24" y1="448" x2="936" y2="448" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+
+        <rect x="24" y="468" width="12" height="12" rx="2" fill="rgba(82,92,110,0.10)" stroke="#5a6578" stroke-width="1"/>
+        <text x="44" y="478" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ENTRADA / UI</text>
+
+        <rect x="164" y="468" width="12" height="12" rx="2" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="184" y="478" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">SERVIÇO RUST</text>
+
+        <rect x="304" y="468" width="12" height="12" rx="2" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/>
+        <text x="324" y="478" fill="#b84a27" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">NÚCLEO DE MISTURA</text>
+
+        <rect x="476" y="468" width="12" height="12" rx="2" fill="rgba(31,36,48,0.05)" stroke="#525c6e" stroke-width="1"/>
+        <text x="496" y="478" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">PERSISTÊNCIA</text>
+
+        <line x1="612" y1="474" x2="640" y2="474" stroke="#2b5b9e" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="648" y="478" fill="#2b5b9e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">HTTP / SESSÃO</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

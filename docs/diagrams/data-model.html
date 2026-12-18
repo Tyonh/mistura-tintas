@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo de Dados · Mistura Tintas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f7f5f0;
+      --color-ink:    #1f2430;
+      --color-muted:  #525c6e;
+      --color-accent: #b84a27;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1080px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Esquema de Banco · SQLite + SQLx</p>
+    <h1>Tabelas de Contas, Catálogo Acrilex, Bancada e Receitas</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1080 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-model-title data-model-desc">
+        <title id="data-model-title">Esquema físico de banco de dados do Mistura Tintas</title>
+        <desc id="data-model-desc">Cinco tabelas SQLite (users, paints, user_paints, projects e project_colors) com tipos SQL, chaves estrangeiras ancoradas por coluna e comportamento ON DELETE.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#525c6e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b84a27"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f7f5f0"/>
+
+        <!-- FK CONNECTORS (drawn before tables) -->
+        <!-- 1. user_paints.user_id (448,96) -> users.id (348,72) -->
+        <path d="M 448,96 H 408 Q 400,96 400,88 V 80 Q 400,72 392,72 H 348" fill="none" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="356" y="106" width="84" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="398" y="116" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEL: CASCADE</text>
+
+        <!-- 2. user_paints.paint_id (692,120) -> paints.id (792,72) -->
+        <path d="M 692,120 H 732 Q 740,120 740,112 V 80 Q 740,72 748,72 H 792" fill="none" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="700" y="130" width="88" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="744" y="140" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEL: RESTRICT</text>
+
+        <!-- 3. projects.user_id (116,352) -> users.id (116,72) via left rail x=40 -->
+        <path d="M 116,352 H 48 Q 40,352 40,344 V 80 Q 40,72 48,72 H 116" fill="none" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="48" y="204" width="84" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="90" y="214" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEL: CASCADE</text>
+
+        <!-- 4. project_colors.project_id (468,352) -> projects.id (348,328) [FOCAL ACCENT] -->
+        <path d="M 468,352 H 416 Q 408,352 408,344 V 336 Q 408,328 400,328 H 348" fill="none" stroke="#b84a27" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="364" y="362" width="88" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="408" y="372" fill="#b84a27" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DEL: CASCADE</text>
+
+        <!-- TABLE 1: users (x=116, y=24, w=232, h=132) -->
+        <rect x="116" y="24" width="232" height="132" rx="6" fill="#f7f5f0"/>
+        <rect x="116" y="24" width="232" height="132" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <line x1="116" y1="60" x2="348" y2="60" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+        <text x="128" y="46" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">users</text>
+        <rect x="292" y="34" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="314" y="44" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TABLE</text>
+        <!-- Row 0 (y=60..84) -->
+        <text x="128" y="76" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">id</text>
+        <rect x="240" y="65" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="251" y="75" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="336" y="76" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 1 (y=84..108) -->
+        <rect x="117" y="84" width="230" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="128" y="100" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">email</text>
+        <rect x="240" y="89" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="251" y="99" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">UQ</text>
+        <text x="336" y="100" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 2 (y=108..132) -->
+        <text x="128" y="124" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">password_hash</text>
+        <text x="336" y="124" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 3 (y=132..156) -->
+        <rect x="117" y="132" width="230" height="23" fill="rgba(31,36,48,0.02)"/>
+        <text x="128" y="148" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">created_at</text>
+        <text x="336" y="148" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+
+        <!-- TABLE 2: user_paints (x=448, y=24, w=244, h=132) -->
+        <rect x="448" y="24" width="244" height="132" rx="6" fill="#f7f5f0"/>
+        <rect x="448" y="24" width="244" height="132" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <line x1="448" y1="60" x2="692" y2="60" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+        <text x="460" y="46" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">user_paints</text>
+        <rect x="636" y="34" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="658" y="44" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TABLE</text>
+        <!-- Row 0 -->
+        <text x="460" y="76" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">id</text>
+        <rect x="580" y="65" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="591" y="75" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="680" y="76" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 1 -->
+        <rect x="449" y="84" width="242" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="460" y="100" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">user_id</text>
+        <rect x="580" y="89" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="591" y="99" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FK</text>
+        <text x="680" y="100" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 2 -->
+        <text x="460" y="124" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">paint_id</text>
+        <rect x="580" y="113" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="591" y="123" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FK</text>
+        <text x="680" y="124" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 3 -->
+        <rect x="449" y="132" width="242" height="23" fill="rgba(31,36,48,0.02)"/>
+        <text x="460" y="148" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">strength_override</text>
+        <text x="680" y="148" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">real</text>
+
+        <!-- TABLE 3: paints (x=792, y=24, w=264, h=204) -->
+        <rect x="792" y="24" width="264" height="204" rx="6" fill="#f7f5f0"/>
+        <rect x="792" y="24" width="264" height="204" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <line x1="792" y1="60" x2="1056" y2="60" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+        <text x="804" y="46" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">paints</text>
+        <rect x="1000" y="34" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="1022" y="44" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TABLE</text>
+        <!-- Row 0 -->
+        <text x="804" y="76" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">id</text>
+        <rect x="944" y="65" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="955" y="75" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="1044" y="76" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 1 -->
+        <rect x="793" y="84" width="262" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="804" y="100" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">brand_line</text>
+        <text x="1044" y="100" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 2 -->
+        <text x="804" y="124" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">code</text>
+        <rect x="944" y="113" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="955" y="123" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">UQ</text>
+        <text x="1044" y="124" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 3 -->
+        <rect x="793" y="132" width="262" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="804" y="148" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">name</text>
+        <text x="1044" y="148" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 4 -->
+        <text x="804" y="172" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">family</text>
+        <text x="1044" y="172" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 5 -->
+        <rect x="793" y="180" width="262" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="804" y="196" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">hex</text>
+        <text x="1044" y="196" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 6 -->
+        <text x="804" y="220" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">tint_strength</text>
+        <text x="1044" y="220" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">real</text>
+
+        <!-- TABLE 4: projects (x=116, y=280, w=232, h=180) -->
+        <rect x="116" y="280" width="232" height="180" rx="6" fill="#f7f5f0"/>
+        <rect x="116" y="280" width="232" height="180" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <line x1="116" y1="316" x2="348" y2="316" stroke="rgba(31,36,48,0.14)" stroke-width="1"/>
+        <text x="128" y="302" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">projects</text>
+        <rect x="292" y="290" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="314" y="300" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TABLE</text>
+        <!-- Row 0 -->
+        <text x="128" y="332" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">id</text>
+        <rect x="240" y="321" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="251" y="331" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="336" y="332" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 1 -->
+        <rect x="117" y="340" width="230" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="128" y="356" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">user_id</text>
+        <rect x="240" y="345" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="251" y="355" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FK</text>
+        <text x="336" y="356" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 2 -->
+        <text x="128" y="380" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">name</text>
+        <text x="336" y="380" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 3 -->
+        <rect x="117" y="388" width="230" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="128" y="404" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">kind</text>
+        <text x="336" y="404" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 4 -->
+        <text x="128" y="428" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">image_path</text>
+        <text x="336" y="428" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 5 -->
+        <rect x="117" y="436" width="230" height="23" fill="rgba(31,36,48,0.02)"/>
+        <text x="128" y="452" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">created_at</text>
+        <text x="336" y="452" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+
+        <!-- TABLE 5: project_colors (x=468, y=280, w=276, h=204) [FOCAL HEADER BAND] -->
+        <rect x="468" y="280" width="276" height="204" rx="6" fill="#f7f5f0"/>
+        <rect x="468" y="280" width="276" height="204" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <rect x="469" y="281" width="274" height="35" rx="5" fill="rgba(184,74,39,0.08)"/>
+        <line x1="468" y1="316" x2="744" y2="316" stroke="#b84a27" stroke-width="1"/>
+        <text x="480" y="302" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">project_colors</text>
+        <rect x="688" y="290" width="44" height="14" rx="2" fill="#f7f5f0" stroke="#b84a27" stroke-width="0.8"/>
+        <text x="710" y="300" fill="#b84a27" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TABLE</text>
+        <!-- Row 0 -->
+        <text x="480" y="332" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">id</text>
+        <rect x="620" y="321" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="631" y="331" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="732" y="332" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 1 -->
+        <rect x="469" y="340" width="274" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="480" y="356" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">project_id</text>
+        <rect x="620" y="345" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#b84a27" stroke-width="0.8"/>
+        <text x="631" y="355" fill="#b84a27" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FK</text>
+        <text x="732" y="356" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 2 -->
+        <text x="480" y="380" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">label</text>
+        <text x="732" y="380" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 3 -->
+        <rect x="469" y="388" width="274" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="480" y="404" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">target_hex</text>
+        <text x="732" y="404" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 4 -->
+        <text x="480" y="428" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">recipe_json</text>
+        <text x="732" y="428" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">text</text>
+        <!-- Row 5 -->
+        <rect x="469" y="436" width="274" height="24" fill="rgba(31,36,48,0.02)"/>
+        <text x="480" y="452" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">total_drops</text>
+        <text x="732" y="452" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">integer</text>
+        <!-- Row 6 -->
+        <text x="480" y="476" fill="#1f2430" font-size="11" font-family="'Geist', system-ui, sans-serif">match_score</text>
+        <text x="732" y="476" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">real</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="24" y1="508" x2="1056" y2="508" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+
+        <rect x="24" y="524" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="35" y="534" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PK</text>
+        <text x="54" y="534" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">CHAVE PRIMÁRIA</text>
+
+        <rect x="184" y="524" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="195" y="534" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">FK</text>
+        <text x="214" y="534" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">CHAVE ESTRANGEIRA</text>
+
+        <rect x="364" y="524" width="22" height="14" rx="2" fill="#f7f5f0" stroke="#525c6e" stroke-width="0.8"/>
+        <text x="375" y="534" fill="#525c6e" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">UQ</text>
+        <text x="394" y="534" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ÚNICO</text>
+
+        <line x1="468" y1="531" x2="496" y2="531" stroke="#b84a27" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <text x="504" y="534" fill="#b84a27" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">CASCATA EM RECEITAS DO PROJETO</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

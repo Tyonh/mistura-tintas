@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluxo Principal · Mistura Tintas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f7f5f0;
+      --color-ink:    #1f2430;
+      --color-muted:  #525c6e;
+      --color-accent: #b84a27;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Fluxograma · Mistura Tintas</p>
+    <h1>Da Foto de Referência à Receita em Gotas e Porcentagens</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="main-flow-title main-flow-desc">
+        <title id="main-flow-title">Fluxo principal do aplicativo Mistura Tintas</title>
+        <desc id="main-flow-desc">Fluxo de decisão do pintor desde o login e marcação da bancada Acrilex até o upload da imagem, cálculo de mistura em gotas e porcentagens e salvamento no caderno do projeto.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#525c6e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b84a27"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f7f5f0"/>
+
+        <!-- ARROWS (drawn before nodes) -->
+        <!-- 1. Start -> Bancada -->
+        <line x1="280" y1="68" x2="280" y2="108" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 2. Bancada -> Decision 1 (>= 2 tintas?) -->
+        <line x1="280" y1="164" x2="280" y2="204" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 3. Decision 1 -> NAO (right) -> Aviso -->
+        <line x1="364" y1="244" x2="544" y2="244" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="424" y="222" width="44" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="446" y="232" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NÃO</text>
+
+        <!-- 4. Aviso -> volta para Bancada (dashed return) -->
+        <path d="M 656,216 V 144 Q 656,136 648,136 H 404" fill="none" stroke="#525c6e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="496" y="114" width="84" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="538" y="124" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">MARCAR POTES</text>
+
+        <!-- 5. Decision 1 -> SIM (down) -> Upload + Extração -->
+        <line x1="280" y1="284" x2="280" y2="328" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="292" y="298" width="36" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="310" y="308" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SIM</text>
+
+        <!-- 6. Upload + Extração -> Motor Receita (focal accent) -->
+        <line x1="280" y1="384" x2="280" y2="424" stroke="#b84a27" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+
+        <!-- 7. Motor Receita -> Decision 2 (Fidelidade >= 80%?) -->
+        <line x1="404" y1="452" x2="492" y2="452" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- 8. Decision 2 -> NAO (right) -> Alerta tinta faltante -->
+        <line x1="652" y1="452" x2="720" y2="452" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="664" y="430" width="40" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="684" y="440" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NÃO</text>
+
+        <!-- 9. Alerta tinta faltante -> Prato interativo (orthogonal down-left) -->
+        <path d="M 824,480 V 544 Q 824,552 816,552 H 684" fill="none" stroke="#525c6e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- 10. Decision 2 -> SIM (down) -> Prato interativo -->
+        <line x1="572" y1="492" x2="572" y2="524" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="584" y="500" width="36" height="14" rx="2" fill="#f7f5f0"/>
+        <text x="602" y="510" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SIM</text>
+
+        <!-- 11. Prato interativo -> Salvar no caderno (left) -->
+        <line x1="460" y1="552" x2="392" y2="552" stroke="#525c6e" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- NODES -->
+        <!-- 1. Start Oval -->
+        <rect x="172" y="24" width="216" height="44" rx="20" fill="#f7f5f0"/>
+        <rect x="172" y="24" width="216" height="44" rx="20" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="50" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Entrar ou criar conta</text>
+
+        <!-- 2. Step: Bancada -->
+        <rect x="156" y="108" width="248" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="156" y="108" width="248" height="56" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="132" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Marcar tintas na Bancada</text>
+        <text x="280" y="150" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">95 cores Acrilex Acrílica Fosca</text>
+
+        <!-- 3. Decision 1: >= 2 tintas? -->
+        <polygon points="280,204 364,244 280,284 196,244" fill="#f7f5f0" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="248" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tem &gt;= 2 tintas?</text>
+
+        <!-- 4. Step: Aviso marcar potes -->
+        <rect x="544" y="216" width="224" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="544" y="216" width="224" height="56" rx="6" fill="#ffffff" stroke="#525c6e" stroke-width="1"/>
+        <text x="656" y="240" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Orientar cadastro de potes</text>
+        <text x="656" y="258" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Mínimo 2 cores para misturar</text>
+
+        <!-- 5. Step: Upload + Extração -->
+        <rect x="156" y="328" width="248" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="156" y="328" width="248" height="56" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="352" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Subir foto e escolher cores</text>
+        <text x="280" y="370" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Auto 4-8 cores + conta-gotas</text>
+
+        <!-- 6. FOCAL Step: Calcular mistura -->
+        <rect x="156" y="424" width="248" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="156" y="424" width="248" height="56" rx="6" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/>
+        <text x="280" y="448" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Gerar receita (gotas + %)</text>
+        <text x="280" y="466" fill="#b84a27" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Só tintas da conta · Beer-Lambert</text>
+
+        <!-- 7. Decision 2: Fidelidade >= 80%? -->
+        <polygon points="572,412 652,452 572,492 492,452" fill="#f7f5f0" stroke="#1f2430" stroke-width="1"/>
+        <text x="572" y="456" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Acerto &gt;= 80%?</text>
+
+        <!-- 8. Step: Sugerir tinta faltante -->
+        <rect x="720" y="424" width="208" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="720" y="424" width="208" height="56" rx="6" fill="#ffffff" stroke="#525c6e" stroke-width="1"/>
+        <text x="824" y="448" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Alertar tinta faltante</text>
+        <text x="824" y="466" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Indica família base ausente</text>
+
+        <!-- 9. Step: Prato interativo -->
+        <rect x="460" y="524" width="224" height="56" rx="6" fill="#f7f5f0"/>
+        <rect x="460" y="524" width="224" height="56" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="572" y="548" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ajustar no prato interativo</text>
+        <text x="572" y="566" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Barra % · +/- gotas · 10/20/40</text>
+
+        <!-- 10. End Oval: Salvar no caderno -->
+        <rect x="168" y="530" width="224" height="44" rx="20" fill="#f7f5f0"/>
+        <rect x="168" y="530" width="224" height="44" rx="20" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="556" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Salvar no caderno do projeto</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="24" y1="604" x2="936" y2="604" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+
+        <rect x="24" y="622" width="20" height="12" rx="6" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="52" y="632" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">INÍCIO / FIM</text>
+
+        <rect x="164" y="622" width="16" height="12" rx="3" fill="#ffffff" stroke="#1f2430" stroke-width="1"/>
+        <text x="188" y="632" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ETAPA</text>
+
+        <polygon points="264,622 272,628 264,634 256,628" fill="#f7f5f0" stroke="#1f2430" stroke-width="1"/>
+        <text x="280" y="632" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">DECISÃO</text>
+
+        <rect x="364" y="622" width="16" height="12" rx="3" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/>
+        <text x="388" y="632" fill="#b84a27" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ETAPA CENTRAL</text>
+
+        <line x1="504" y1="628" x2="532" y2="628" stroke="#525c6e" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="540" y="632" fill="#525c6e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">RETORNO / ALTERNATIVO</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
