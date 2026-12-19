@@ -14,11 +14,13 @@ Aplicativo web responsivo em **Rust** para artistas, artesãos e pintores de min
 - **Paleta rápida do projeto:** visão de todas as cores extraídas no topo com atalho direto para cada receita.
 - **Motor subtrativo de mistura (Beer-Lambert em 10 bandas + CIEDE2000):** gera receitas usando **exclusivamente as tintas da bancada da conta**, com gotas inteiras (`10`, `20` ou `40` gotas), porcentagens fechando `100%`, barra proporcional visual, comparação `Alvo vs Mistura` e alerta de família faltante.
 - **Prato interativo de mistura:** ajuste `+1 / -1` gota em tempo real no navegador, teste outras tintas da bancada e salve a receita customizada no caderno do projeto.
+- **Paletas & Misturas Salvas (`/paletas`):** salve a paleta inteira de um projeto ou uma mistura individual (preservando ajustes manuais feitos no prato) para reaplicar em novos projetos com isolamento por conta.
+- **Capa de Ateliê:** abertura em quadro escuro de galeria com arte de miniatura em primer cinza (`assets/hero-miniature.jpg`), efeito de inclinação 3D suave e textura de papel pontilhado no app.
 
 ## Stack técnica
 
 - **Backend e UI:** Rust, Axum, Topcoat (`0.12.1`), Tokio, Tailwind CSS integrado (`build.rs`), Iconify (`lucide`) e Fontsource (`Instrument Serif`, `Geist`, `Geist Mono`)
-- **Banco de dados:** SQLite (modo WAL + foreign keys) via SQLx com migrations automáticas (`migrations/0001_initial.sql`)
+- **Banco de dados:** SQLite (modo WAL + foreign keys) via SQLx com migrations automáticas (`migrations/0001_initial.sql`, `migrations/0002_saved_palettes_and_mixes.sql`)
 - **Processamento de imagem e cor:** crate `image`, clustering CIELAB `k-means++`, mistura espectral subtrativa (Beer-Lambert 10 bandas) e métrica perceptual CIEDE2000
 - **Segurança:** `argon2id`, validação real de assinatura de imagem, isolamento completo por conta e cabeçalhos de segurança (CSP)
 
@@ -31,7 +33,7 @@ Pré-requisito: [Rust toolchain](https://rustup.rs/) (edição 2024).
 git clone https://github.com/Tyonh/mistura-tintas.git
 cd mistura-tintas
 
-# Rodar os testes automatizados (17 testes unitários e de integração)
+# Rodar os testes automatizados (18 testes unitários e de integração)
 cargo test
 
 # Subir o servidor local (padrão: http://127.0.0.1:3000)

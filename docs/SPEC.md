@@ -23,6 +23,7 @@ Aplicativo web responsivo (focado em celular na bancada e desktop) que ajuda art
   - Quando a fidelidade ficar baixa (ex.: abaixo de 80%), sinaliza qual família de tinta base está faltando na bancada (ex.: "Falta um azul escuro ou branco para chegar mais perto").
 - **RF-07 — Prato interativo de mistura:** Área visual inspirada em paleta de ateliê onde o usuário pode testar pequenas variações (`+1 gota` / `-1 gota`) na receita sugerida e ver em tempo real o tom resultante e as novas porcentagens antes de salvar.
 - **RF-08 — Caderno do projeto:** Salva todas as cores essenciais e receitas escolhidas dentro do projeto para consulta rápida enquanto pinta.
+- **RF-09 — Biblioteca de Paletas & Misturas Salvas (`/paletas`):** Permite salvar a paleta completa de um projeto ou uma mistura individual (mantendo a receita exata ajustada no prato) e aplicá-las em outros projetos da mesma conta.
 
 ## Fora de escopo (o que NÃO entra agora)
 - Calibração obrigatória por câmera/espectrofotômetro antes de usar o app.

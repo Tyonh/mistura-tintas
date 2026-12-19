@@ -2,6 +2,7 @@ mod auth;
 mod catalog;
 mod db;
 mod inventory;
+mod library;
 mod mixer;
 mod projects;
 mod routes;
@@ -62,6 +63,7 @@ pub fn build_router_with_store(
         .page(routes::home)
         .route(routes::app_css)
         .route(routes::app_js)
+        .route(routes::hero_miniature_jpg)
         .route(routes::health)
         .route(routes::login_get)
         .route(routes::login_post)
@@ -84,6 +86,15 @@ pub fn build_router_with_store(
         .route(routes::projeto_recalculate_post)
         .route(routes::projeto_color_batch_post)
         .route(routes::projeto_color_recipe_post)
+        .route(routes::projeto_save_palette_post)
+        .route(routes::projeto_color_save_mix_post)
+        .route(routes::projeto_apply_palette_post)
+        .route(routes::projeto_apply_mix_post)
+        .route(routes::paletas_get)
+        .route(routes::paleta_delete_post)
+        .route(routes::paleta_apply_post)
+        .route(routes::mistura_delete_post)
+        .route(routes::mistura_apply_post)
         .build()
 }
 
@@ -253,7 +264,7 @@ mod tests {
         let db = db::Database::connect_in_memory().await.expect("db");
         let router = test_router(db);
 
-        for uri in ["/bancada", "/projetos"] {
+        for uri in ["/bancada", "/projetos", "/paletas"] {
             let req = Request::builder()
                 .method("GET")
                 .uri(uri)
@@ -800,6 +811,136 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(after_del.colors.len(), initial_count);
+
+        let _ = std::fs::remove_dir_all(&upload_dir);
+    }
+
+    #[tokio::test]
+    async fn saved_palettes_and_mixes_flow_works_across_projects() {
+        let db = db::Database::connect_in_memory().await.unwrap();
+        let upload_dir = std::env::temp_dir().join(format!(
+            "mistura-tintas-test-paletas-{}",
+            uuid::Uuid::new_v4()
+        ));
+        let store = auth::AppCookieTokenStore::for_testing();
+        let router = build_router_with_store(
+            db.clone(),
+            projects::UploadDir(upload_dir.clone()),
+            store,
+        );
+
+        let user = auth::register_user(&db, "paletas@teste.local", "senha12345", "senha12345")
+            .await
+            .unwrap();
+        let other_user = auth::register_user(&db, "outro@teste.local", "senha12345", "senha12345")
+            .await
+            .unwrap();
+        let req = Request::builder()
+            .method("POST")
+            .uri("/entrar")
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from("email=paletas%40teste.local&password=senha12345"))
+            .unwrap();
+        let resp = router.handle(req).await;
+        let cookie = extract_session_cookie(&resp).expect("cookie");
+        inventory::add_starter_kit(&db, &user.id).await.unwrap();
+
+        let img_bytes = make_sample_png();
+        let p1 = projects::create_project(
+            &db,
+            &projects::UploadDir(upload_dir.clone()),
+            &user.id,
+            "Blood Angels",
+            "miniatura",
+            &img_bytes,
+        )
+        .await
+        .unwrap();
+        let p2 = projects::create_project(
+            &db,
+            &projects::UploadDir(upload_dir.clone()),
+            &user.id,
+            "Space Marines 2",
+            "miniatura",
+            &img_bytes,
+        )
+        .await
+        .unwrap();
+
+        let added = projects::add_project_color(&db, &user.id, &p1.project.id, "Armadura Red", "#9B130B", 20)
+            .await
+            .unwrap()
+            .unwrap();
+        let p1_color_count = projects::get_user_project(&db, &user.id, &p1.project.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .colors
+            .len();
+        let p2_initial_count = p2.colors.len();
+
+        // 1. Salvar mistura individual via rota HTTP
+        let req = Request::builder()
+            .method("POST")
+            .uri(format!("/projetos/{}/cores/{}/salvar-mistura", p1.project.id, added.id))
+            .header(header::COOKIE, &cookie)
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(router.handle(req).await.status(), StatusCode::SEE_OTHER);
+
+        // 2. Salvar paleta completa do projeto 1
+        let req = Request::builder()
+            .method("POST")
+            .uri(format!("/projetos/{}/salvar-paleta", p1.project.id))
+            .header(header::COOKIE, &cookie)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from("name=Paleta+Blood+Angels"))
+            .unwrap();
+        assert_eq!(router.handle(req).await.status(), StatusCode::SEE_OTHER);
+
+        // 3. Conferir página /paletas
+        let req = Request::builder()
+            .method("GET")
+            .uri("/paletas")
+            .header(header::COOKIE, &cookie)
+            .body(Body::empty())
+            .unwrap();
+        let resp = router.handle(req).await;
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 4. Isolamento: outro usuário não enxerga paletas nem misturas
+        assert!(library::list_saved_palettes(&db, &other_user.id).await.unwrap().is_empty());
+        assert!(library::list_saved_mixes(&db, &other_user.id).await.unwrap().is_empty());
+
+        let mixes = library::list_saved_mixes(&db, &user.id).await.unwrap();
+        let palettes = library::list_saved_palettes(&db, &user.id).await.unwrap();
+        assert_eq!(mixes.len(), 1);
+        assert_eq!(palettes.len(), 1);
+
+        // 5. Aplicar mistura e paleta no projeto 2
+        let req = Request::builder()
+            .method("POST")
+            .uri(format!("/projetos/{}/aplicar-mistura", p2.project.id))
+            .header(header::COOKIE, &cookie)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from(format!("mix_id={}", mixes[0].id)))
+            .unwrap();
+        assert_eq!(router.handle(req).await.status(), StatusCode::SEE_OTHER);
+
+        let req = Request::builder()
+            .method("POST")
+            .uri(format!("/projetos/{}/aplicar-paleta", p2.project.id))
+            .header(header::COOKIE, &cookie)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .body(Body::from(format!("palette_id={}", palettes[0].id)))
+            .unwrap();
+        assert_eq!(router.handle(req).await.status(), StatusCode::SEE_OTHER);
+
+        let p2_after = projects::get_user_project(&db, &user.id, &p2.project.id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(p2_after.colors.len(), p2_initial_count + 1 + p1_color_count);
 
         let _ = std::fs::remove_dir_all(&upload_dir);
     }

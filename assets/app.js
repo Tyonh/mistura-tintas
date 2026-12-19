@@ -617,6 +617,23 @@
       };
       input.addEventListener("input", sync);
     });
+
+    // Inclinação suave 3D no quadro da miniatura (inspirado no Poison Studio)
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll("[data-hero-tilt]").forEach((stage) => {
+        const card = stage.querySelector("[data-hero-tilt-card]");
+        if (!card) return;
+        stage.addEventListener("mousemove", (ev) => {
+          const rect = stage.getBoundingClientRect();
+          const x = (ev.clientX - rect.left) / rect.width - 0.5;
+          const y = (ev.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg) scale(1.01)`;
+        });
+        stage.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {

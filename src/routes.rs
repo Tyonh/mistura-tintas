@@ -28,15 +28,17 @@ use crate::auth::{self, User};
 use crate::catalog;
 use crate::db::Database;
 use crate::inventory::{self, BenchFilter, StrengthLevel};
+use crate::library;
 use crate::projects::{self, UploadDir};
 use crate::ui::{
-    ICON_ALERT, ICON_ARROW_LEFT, ICON_CHECK, ICON_DROPLET, ICON_IMAGE, ICON_LAYERS, ICON_PIPETTE,
-    ICON_PLUS, ICON_REFRESH, ICON_SAVE, ICON_SEARCH, ICON_SLIDERS, ICON_SPARKLES, ICON_TRASH,
-    ICON_UPLOAD, shell,
+    ICON_ALERT, ICON_ARROW_LEFT, ICON_BOOKMARK, ICON_BOOKMARK_PLUS, ICON_CHECK, ICON_DROPLET,
+    ICON_IMAGE, ICON_LAYERS, ICON_PIPETTE, ICON_PLUS, ICON_REFRESH, ICON_SAVE, ICON_SEARCH,
+    ICON_SLIDERS, ICON_SPARKLES, ICON_TRASH, ICON_UPLOAD, shell,
 };
 
 const APP_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/tailwind.css"));
 const APP_JS: &str = include_str!("../assets/app.js");
+const HERO_MINIATURE_JPG: &[u8] = include_bytes!("../assets/hero-miniature.jpg");
 
 #[derive(Deserialize)]
 pub struct LoginForm {
@@ -157,6 +159,20 @@ pub async fn app_js(cx: &Cx) -> Result<Response> {
     Ok(resp)
 }
 
+#[route(GET "/assets/hero-miniature.jpg")]
+pub async fn hero_miniature_jpg(cx: &Cx) -> Result<Response> {
+    let mut resp = HERO_MINIATURE_JPG.to_vec().into_response(cx)?;
+    resp.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("image/jpeg"),
+    );
+    resp.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=86400"),
+    );
+    Ok(resp)
+}
+
 #[route(GET "/health")]
 pub async fn health(cx: &Cx) -> Result<Response> {
     let db = context::<Database>(cx);
@@ -192,63 +208,142 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
 
     Ok(view! {
         shell(title: "Início", user_email: user_email,
-            <section class="rounded-xl border border-rule bg-white p-6 sm:p-8">
-                <p class="font-mono text-xs uppercase tracking-[0.16em] text-muted">
-                    "Ateliê de Mistura Física · " (total_paints) " cores Acrilex Acrílica Fosca"
-                </p>
-                <h1 class="mt-2 font-editorial text-4xl leading-tight text-ink sm:text-5xl">
-                    "Receitas exatas em gotas e porcentagens com as tintas da sua bancada."
-                </h1>
-                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-                    "Cadastre os potes Acrilex que você já tem, suba a foto da sua pintura ou miniatura e receba as misturas essenciais prontas para testar no prato."
-                </p>
+            <section class="studio-canvas overflow-hidden rounded-2xl border border-white/10 p-5 text-[#f7f5f0] sm:p-8 lg:p-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="inline-block h-2 w-2 rounded-full bg-[#E54A34]"></span>
+                        "PRANCHA 01 · ATELIÊ DE MISTURA FÍSICA"
+                    </span>
+                    <span>(total_paints) " CORES ACRILEX · BEER-LAMBERT 10 BANDAS"</span>
+                </div>
 
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a
-                        href="/bancada"
-                        class="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent-hover"
-                    >
-                        icon(data: ICON_LAYERS)
-                        "Montar Minha Bancada"
-                    </a>
-                    <a
-                        href="/projetos"
-                        class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-rule bg-paper px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-paper-2"
-                    >
-                        icon(data: ICON_PIPETTE)
-                        "Ver Projetos"
-                    </a>
+                <div class="mt-6 grid items-center gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-6">
+                        <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-white/80">
+                            icon(data: ICON_SPARKLES)
+                            "Do cinza do primer à receita exata no prato"
+                        </p>
+                        <h1 class="mt-4 font-editorial text-5xl leading-[0.98] tracking-tight text-[#f7f5f0] sm:text-6xl">
+                            "Pinte com as tintas da sua "
+                            <span class="brush-accent italic text-[#f7f5f0]">"bancada"</span>
+                            "."
+                        </h1>
+                        <p class="mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                            "Marque os potes Acrilex que você já tem, suba a foto da sua miniatura ou pintura e receba receitas exatas em gotas inteiras, com prato ao vivo e paletas reutilizáveis."
+                        </p>
+
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a
+                                href="/bancada"
+                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:bg-accent-hover"
+                            >
+                                icon(data: ICON_LAYERS)
+                                "Montar Minha Bancada"
+                            </a>
+                            <a
+                                href="/projetos"
+                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-medium text-[#f7f5f0] transition hover:border-white/40 hover:bg-white/10"
+                            >
+                                icon(data: ICON_PIPETTE)
+                                "Abrir Projetos"
+                            </a>
+                            <a
+                                href="/paletas"
+                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-white/75 transition hover:border-white/25 hover:text-white"
+                            >
+                                icon(data: ICON_BOOKMARK)
+                                "Paletas Salvas"
+                            </a>
+                        </div>
+
+                        <div class="mt-7 border-t border-white/10 pt-4">
+                            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                                "Amostra de pigmentos nacionais · Acrilex Acrílica Fosca"
+                            </p>
+                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                                for (code, name, hex) in [
+                                    ("507", "Vermelho Fogo", "#E54A34"),
+                                    ("505", "Amarelo Ouro", "#FDBA11"),
+                                    ("501", "Azul Turquesa", "#3C5383"),
+                                    ("513", "Verde Musgo", "#496836"),
+                                    ("519", "Branco", "#FFFFFF"),
+                                    ("520", "Preto", "#1D1B18"),
+                                ] {
+                                    <span class="swatch-dot inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/85">
+                                        <span
+                                            class="h-3 w-3 rounded-full border border-white/30"
+                                            style=(format!("background-color: {hex}"))
+                                        ></span>
+                                        "#" (code) " " (name)
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="relative mx-auto max-w-xl" data-hero-tilt=(true)>
+                            <span class="pointer-events-none absolute -top-2.5 -left-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
+                            <span class="pointer-events-none absolute -top-2.5 -right-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
+                            <span class="pointer-events-none absolute -bottom-2.5 -left-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
+                            <span class="pointer-events-none absolute -bottom-2.5 -right-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
+
+                            <figure class="studio-frame overflow-hidden rounded-xl border border-white/15 bg-[#0c0d11]" data-hero-tilt-card=(true)>
+                                <img
+                                    src="/assets/hero-miniature.jpg"
+                                    alt="Miniatura estilo Warhammer sem pintura em primer cinza com pincelada vermelha e pincel de ateliê"
+                                    class="block aspect-[4/3] w-full object-cover"
+                                >
+                                <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#14171f]/95 px-3.5 py-2.5 font-mono text-[11px] text-white/75">
+                                    <span class="inline-flex items-center gap-2">
+                                        <span class="h-2.5 w-2.5 rounded-full bg-[#9B422C] ring-2 ring-white/25"></span>
+                                        "EXEMPLO · 17x #507 + 3x #520"
+                                    </span>
+                                    <span class="text-[#E54A34]">"BASE EM PRIMER → COR REAL"</span>
+                                </figcaption>
+                            </figure>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section class="mt-6 grid gap-4 sm:grid-cols-3">
-                <article class="rounded-xl border border-rule bg-white p-5">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-paper text-accent">
-                        icon(data: ICON_LAYERS)
+            <section class="mt-7 grid gap-4 sm:grid-cols-3">
+                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                            icon(data: ICON_LAYERS)
+                        </div>
+                        <span class="font-mono text-xs text-muted">"01 / BANCADA"</span>
                     </div>
-                    <h2 class="mt-3 font-editorial text-2xl text-ink">"1. Suas tintas"</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        "Marque os frascos Acrilex disponíveis na sua conta, sem calibração prévia."
+                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Suas tintas reais"</h2>
+                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                        "Marque só os potes Acrilex que você tem na mesa. Nenhuma receita pede tinta que falta na sua estante."
                     </p>
                 </article>
 
-                <article class="rounded-xl border border-rule bg-white p-5">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-paper text-accent">
-                        icon(data: ICON_PIPETTE)
+                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                            icon(data: ICON_PIPETTE)
+                        </div>
+                        <span class="font-mono text-xs text-muted">"02 / REFERÊNCIA"</span>
                     </div>
-                    <h2 class="mt-3 font-editorial text-2xl text-ink">"2. Foto do projeto"</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        "Extraia cores essenciais ou use o conta-gotas direto na pintura ou miniatura."
+                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Foto + conta-gotas"</h2>
+                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                        "Suba a referência da miniatura ou quadro, extraia a paleta essencial ou clique em qualquer detalhe com o conta-gotas."
                     </p>
                 </article>
 
-                <article class="rounded-xl border border-rule bg-white p-5">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-paper text-accent">
-                        icon(data: ICON_DROPLET)
+                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                            icon(data: ICON_DROPLET)
+                        </div>
+                        <span class="font-mono text-xs text-muted">"03 / PRATO & PALETAS"</span>
                     </div>
-                    <h2 class="mt-3 font-editorial text-2xl text-ink">"3. Gotas e %"</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        "Receita em gotas inteiras, porcentagem, fidelidade visual e prato interativo."
+                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Gotas, % e reuso"</h2>
+                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                        "Ajuste gota a gota no prato ao vivo e salve suas paletas e misturas favoritas para aplicar em novos projetos."
                     </p>
                 </article>
             </section>
@@ -1256,10 +1351,17 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
     };
 
     let db = context::<Database>(cx);
+    let query: ProjectDetailQuery = parse_query_params(cx).unwrap_or_default();
     let owned_paints = inventory::list_owned_paints(db, &user.id)
         .await
         .unwrap_or_default();
     let owned_count = owned_paints.len();
+    let saved_palettes = library::list_saved_palettes(db, &user.id)
+        .await
+        .unwrap_or_default();
+    let saved_mixes = library::list_saved_mixes(db, &user.id)
+        .await
+        .unwrap_or_default();
 
     let bench_client: Vec<BenchPaintClient> = owned_paints
         .iter()
@@ -1288,9 +1390,27 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
         return render_html(cx, StatusCode::NOT_FOUND, not_found).await;
     };
 
+    let notice_msg = match query.aviso.as_str() {
+        "paleta_salva" => Some("Paleta salva na sua biblioteca. Você já pode aplicá-la em outros projetos."),
+        "mistura_salva" => Some("Mistura salva na sua biblioteca para reutilizar em outros projetos."),
+        "paleta_aplicada" => Some("Cores e receitas da paleta aplicadas neste projeto."),
+        "mistura_aplicada" => Some("Mistura salva adicionada a este projeto."),
+        _ => None,
+    };
+
     let page = view! {
         shell(title: detail.project.name.as_str(), active: Some("projetos"), user_email: Some(user.email),
             <script type="application/json" id="bench-paints-data">(bench_json)</script>
+
+            if let Some(msg) = notice_msg {
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2.5 text-sm text-success">
+                    <span class="inline-flex items-center gap-2 font-medium">
+                        icon(data: ICON_CHECK)
+                        (msg)
+                    </span>
+                    <a href="/paletas" class="text-xs font-medium underline">"Abrir biblioteca de Paletas"</a>
+                </div>
+            }
 
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <a href="/projetos" class="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
@@ -1301,6 +1421,37 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
                     <span class="rounded-full border border-rule bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
                         (if detail.project.kind == "miniatura" { "Miniatura / Boneco" } else { "Pintura / Tela" })
                     </span>
+                    if !detail.colors.is_empty() {
+                        <details class="relative">
+                            <summary class="inline-flex min-h-[34px] cursor-pointer list-none items-center gap-1.5 rounded-lg border border-accent/35 bg-accent/10 px-3 py-1 text-xs font-medium text-accent transition hover:bg-accent hover:text-white">
+                                icon(data: ICON_BOOKMARK_PLUS)
+                                "Salvar paleta"
+                            </summary>
+                            <div class="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-rule bg-white p-3.5 shadow-lg">
+                                <p class="text-xs font-medium text-ink">"Salvar todas as " (detail.colors.len()) " cores como paleta"</p>
+                                <p class="mt-0.5 text-[11px] text-muted">"Depois você pode aplicar em qualquer outro projeto."</p>
+                                <form method="post" action=(format!("/projetos/{}/salvar-paleta", detail.project.id)) class="mt-2.5 space-y-2">
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value=(detail.project.name.as_str())
+                                        maxlength="80"
+                                        required=(true)
+                                        aria-label="Nome da paleta"
+                                        placeholder="Ex.: Blood Angels Armadura"
+                                        class="w-full min-h-[38px] rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs text-ink focus:border-accent focus:bg-white focus:outline-none"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:bg-accent-hover"
+                                    >
+                                        icon(data: ICON_SAVE)
+                                        "Confirmar e salvar paleta"
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                    }
                     if owned_count >= 2 {
                         <form method="post" action=(format!("/projetos/{}/recalcular", detail.project.id))>
                             <button
@@ -1414,6 +1565,74 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
                         </nav>
                     }
 
+                    if !saved_palettes.is_empty() || !saved_mixes.is_empty() {
+                        <details class="rounded-xl border border-rule bg-white p-3.5">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-ink">
+                                <span class="inline-flex items-center gap-2">
+                                    icon(data: ICON_BOOKMARK)
+                                    "Aplicar paleta ou mistura salva"
+                                </span>
+                                <span class="font-mono text-[11px] text-muted">
+                                    (saved_palettes.len()) " paletas · " (saved_mixes.len()) " misturas"
+                                </span>
+                            </summary>
+                            <div class="mt-3 grid gap-3 border-t border-rule/70 pt-3 sm:grid-cols-2">
+                                if !saved_palettes.is_empty() {
+                                    <form method="post" action=(format!("/projetos/{}/aplicar-paleta", detail.project.id)) class="space-y-2">
+                                        <label class="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                            "Aplicar paleta inteira"
+                                        </label>
+                                        <div class="flex items-center gap-2">
+                                            <select
+                                                name="palette_id"
+                                                class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:bg-white focus:outline-none"
+                                            >
+                                                for pal in &saved_palettes {
+                                                    <option value=(pal.id.as_str())>
+                                                        (pal.name.as_str()) " (" (pal.items.len()) " cores)"
+                                                    </option>
+                                                }
+                                            </select>
+                                            <button
+                                                type="submit"
+                                                class="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:bg-accent-hover"
+                                            >
+                                                icon(data: ICON_PLUS)
+                                                "Aplicar"
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                                if !saved_mixes.is_empty() {
+                                    <form method="post" action=(format!("/projetos/{}/aplicar-mistura", detail.project.id)) class="space-y-2">
+                                        <label class="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                            "Adicionar mistura individual"
+                                        </label>
+                                        <div class="flex items-center gap-2">
+                                            <select
+                                                name="mix_id"
+                                                class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:bg-white focus:outline-none"
+                                            >
+                                                for mix in &saved_mixes {
+                                                    <option value=(mix.id.as_str())>
+                                                        (mix.name.as_str()) " (" (mix.target_hex.as_str()) ")"
+                                                    </option>
+                                                }
+                                            </select>
+                                            <button
+                                                type="submit"
+                                                class="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-paper-2"
+                                            >
+                                                icon(data: ICON_PLUS)
+                                                "Adicionar"
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                            </div>
+                        </details>
+                    }
+
                     if owned_count < 2 {
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/35 bg-warning/5 p-4 text-sm text-warning">
                             <span>"Sua bancada tem menos de 2 tintas. Marque seus potes Acrilex para ver as receitas em gotas e %."</span>
@@ -1512,6 +1731,19 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
                                             </span>
                                         </div>
                                     }
+                                    <form
+                                        method="post"
+                                        action=(format!("/projetos/{}/cores/{}/salvar-mistura", detail.project.id, color.id))
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-paper text-muted transition hover:border-accent/40 hover:bg-accent/10 hover:text-accent"
+                                            title="Salvar esta mistura na biblioteca para reutilizar em outros projetos"
+                                            aria-label=(format!("Salvar mistura {}", color.label))
+                                        >
+                                            icon(data: ICON_BOOKMARK_PLUS)
+                                        </button>
+                                    </form>
                                     <form
                                         method="post"
                                         action=(format!("/projetos/{}/cores/{}/excluir", detail.project.id, color.id))
@@ -1849,4 +2081,439 @@ pub async fn projeto_delete_post(cx: &Cx) -> Result<Response> {
         let _ = projects::delete_user_project(db, upload_dir, &user.id, &project_id).await;
     }
     see_other("/projetos").into_response(cx)
+}
+
+
+#[derive(Deserialize, Default)]
+pub struct ProjectDetailQuery {
+    #[serde(default)]
+    aviso: String,
+}
+
+#[derive(Deserialize, Default)]
+pub struct PaletasQuery {
+    #[serde(default)]
+    aviso: String,
+}
+
+#[derive(Deserialize)]
+pub struct SavePaletteForm {
+    #[serde(default)]
+    name: String,
+}
+
+#[derive(Deserialize)]
+pub struct ApplyPaletteForm {
+    palette_id: String,
+}
+
+#[derive(Deserialize)]
+pub struct ApplyMixForm {
+    mix_id: String,
+}
+
+#[derive(Deserialize)]
+pub struct ApplyToProjectForm {
+    project_id: String,
+}
+
+#[route(POST "/projetos/{id}/salvar-paleta")]
+pub async fn projeto_save_palette_post(
+    cx: &Cx,
+    Form(form): Form<SavePaletteForm>,
+) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let Some(project_id) = path_id(cx) else {
+        return see_other("/projetos").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let custom = if form.name.trim().is_empty() {
+        None
+    } else {
+        Some(form.name.as_str())
+    };
+    let saved = library::save_palette_from_project(db, &user.id, &project_id, custom).await?;
+    let dest = if saved.is_some() {
+        format!("/projetos/{project_id}?aviso=paleta_salva")
+    } else {
+        format!("/projetos/{project_id}")
+    };
+    see_other(dest).into_response(cx)
+}
+
+#[route(POST "/projetos/{id}/cores/{color_id}/salvar-mistura")]
+pub async fn projeto_color_save_mix_post(cx: &Cx) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let (Some(project_id), Some(color_id)) = (path_param(cx, "id"), path_param(cx, "color_id"))
+    else {
+        return see_other("/projetos").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let saved = library::save_mix_from_project_color(db, &user.id, &project_id, &color_id, None)
+        .await?;
+    let dest = if saved.is_some() {
+        format!("/projetos/{project_id}?aviso=mistura_salva#cor-{color_id}")
+    } else {
+        format!("/projetos/{project_id}")
+    };
+    see_other(dest).into_response(cx)
+}
+
+#[route(POST "/projetos/{id}/aplicar-paleta")]
+pub async fn projeto_apply_palette_post(
+    cx: &Cx,
+    Form(form): Form<ApplyPaletteForm>,
+) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let Some(project_id) = path_id(cx) else {
+        return see_other("/projetos").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let added =
+        library::apply_palette_to_project(db, &user.id, &project_id, &form.palette_id).await?;
+    let dest = if added > 0 {
+        format!("/projetos/{project_id}?aviso=paleta_aplicada")
+    } else {
+        format!("/projetos/{project_id}")
+    };
+    see_other(dest).into_response(cx)
+}
+
+#[route(POST "/projetos/{id}/aplicar-mistura")]
+pub async fn projeto_apply_mix_post(
+    cx: &Cx,
+    Form(form): Form<ApplyMixForm>,
+) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let Some(project_id) = path_id(cx) else {
+        return see_other("/projetos").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let added = library::apply_mix_to_project(db, &user.id, &project_id, &form.mix_id).await?;
+    let dest = if let Some(color) = added {
+        format!("/projetos/{project_id}?aviso=mistura_aplicada#cor-{}", color.id)
+    } else {
+        format!("/projetos/{project_id}")
+    };
+    see_other(dest).into_response(cx)
+}
+
+#[route(GET "/paletas")]
+pub async fn paletas_get(cx: &Cx) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let db = context::<Database>(cx);
+    let query: PaletasQuery = parse_query_params(cx).unwrap_or_default();
+    let palettes = library::list_saved_palettes(db, &user.id).await?;
+    let mixes = library::list_saved_mixes(db, &user.id).await?;
+    let user_projects = projects::list_user_projects(db, &user.id).await?;
+
+    let notice_msg = match query.aviso.as_str() {
+        "paleta_removida" => Some("Paleta removida da biblioteca."),
+        "mistura_removida" => Some("Mistura removida da biblioteca."),
+        _ => None,
+    };
+
+    let page = view! {
+        shell(title: "Paletas e Misturas Salvas", active: Some("paletas"), user_email: Some(user.email),
+            <section class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">"Biblioteca pessoal"</p>
+                    <h1 class="mt-1 font-editorial text-4xl leading-none text-ink">"Paletas & Misturas Salvas"</h1>
+                    <p class="mt-2 max-w-2xl text-sm text-muted">
+                        "Reutilize receitas já testadas na bancada em novos projetos sem recalcular do zero."
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs text-muted">
+                    <span class="rounded-full border border-rule bg-white px-3 py-1.5">
+                        (palettes.len()) " paletas"
+                    </span>
+                    <span class="rounded-full border border-rule bg-white px-3 py-1.5">
+                        (mixes.len()) " misturas"
+                    </span>
+                </div>
+            </section>
+
+            if let Some(msg) = notice_msg {
+                <div class="mt-4 flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2.5 text-sm text-success">
+                    icon(data: ICON_CHECK)
+                    (msg)
+                </div>
+            }
+
+            <section class="mt-7">
+                <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-editorial text-2xl text-ink">"Paletas salvas"</h2>
+                    <span class="font-mono text-xs text-muted">"Conjuntos completos de cores"</span>
+                </div>
+
+                if palettes.is_empty() {
+                    <div class="mt-3 rounded-xl border border-dashed border-rule bg-white p-6 text-center">
+                        <p class="text-sm font-medium text-ink">"Nenhuma paleta salva ainda"</p>
+                        <p class="mt-1 text-xs text-muted">
+                            "Abra um projeto e clique em " <strong>"Salvar paleta"</strong> " no topo para guardar todas as cores e receitas juntas."
+                        </p>
+                        <a href="/projetos" class="mt-3 inline-flex min-h-[38px] items-center rounded-lg border border-rule bg-paper px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-paper-2">
+                            "Ir para Projetos"
+                        </a>
+                    </div>
+                } else {
+                    <div class="mt-3 grid gap-4 md:grid-cols-2">
+                        for pal in &palettes {
+                            <article class="flex flex-col justify-between rounded-xl border border-rule bg-white p-4">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <h3 class="truncate font-sans text-base font-semibold text-ink">(pal.name.as_str())</h3>
+                                            <p class="mt-0.5 font-mono text-xs text-muted">(pal.items.len()) " cores com receita pronta"</p>
+                                        </div>
+                                        <form
+                                            method="post"
+                                            action=(format!("/paletas/{}/excluir", pal.id))
+                                            data-confirm=(format!("Remover a paleta \"{}\" da sua biblioteca?", pal.name))
+                                        >
+                                            <button
+                                                type="submit"
+                                                class="flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-paper text-muted transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
+                                                title="Remover paleta salva"
+                                                aria-label=(format!("Remover paleta {}", pal.name))
+                                            >
+                                                icon(data: ICON_TRASH)
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <div class="mt-3 flex flex-wrap gap-1.5">
+                                        for item in &pal.items {
+                                            <span class="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-paper px-2 py-1 text-xs text-ink">
+                                                <span
+                                                    class="h-3.5 w-3.5 shrink-0 rounded border border-ink/15"
+                                                    style=(format!("background-color: {}", item.target_hex))
+                                                ></span>
+                                                <span class="max-w-[140px] truncate">(item.label.as_str())</span>
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+
+                                if !user_projects.is_empty() {
+                                    <form method="post" action=(format!("/paletas/{}/aplicar", pal.id)) class="mt-4 flex flex-wrap items-center gap-2 border-t border-rule/70 pt-3">
+                                        <select
+                                            name="project_id"
+                                            aria-label="Escolher projeto para aplicar paleta"
+                                            class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:bg-white focus:outline-none"
+                                        >
+                                            for proj in &user_projects {
+                                                <option value=(proj.project.id.as_str())>(proj.project.name.as_str())</option>
+                                            }
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:bg-accent-hover"
+                                        >
+                                            icon(data: ICON_PLUS)
+                                            "Aplicar no projeto"
+                                        </button>
+                                    </form>
+                                }
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="mt-8">
+                <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-editorial text-2xl text-ink">"Misturas individuais salvas"</h2>
+                    <span class="font-mono text-xs text-muted">"Receitas prontas em gotas"</span>
+                </div>
+
+                if mixes.is_empty() {
+                    <div class="mt-3 rounded-xl border border-dashed border-rule bg-white p-6 text-center">
+                        <p class="text-sm font-medium text-ink">"Nenhuma mistura individual salva ainda"</p>
+                        <p class="mt-1 text-xs text-muted">
+                            "Em qualquer cartão de cor de um projeto, clique no botão de marcador (salvar mistura) para guardar aquela receita exata."
+                        </p>
+                    </div>
+                } else {
+                    <div class="mt-3 grid gap-4 md:grid-cols-2">
+                        for mix in &mixes {
+                            <article class="flex flex-col justify-between rounded-xl border border-rule bg-white p-4">
+                                <div>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex min-w-0 items-center gap-3">
+                                            <div class="flex shrink-0 overflow-hidden rounded-lg border border-ink/15">
+                                                <span
+                                                    class="h-11 w-11"
+                                                    style=(format!("background-color: {}", mix.target_hex))
+                                                    title=(format!("Alvo {}", mix.target_hex))
+                                                ></span>
+                                                if let Some(ref rec) = mix.recipe {
+                                                    <span
+                                                        class="h-11 w-11 border-l border-white/40"
+                                                        style=(format!("background-color: {}", rec.mixed_hex))
+                                                        title=(format!("Mistura {}", rec.mixed_hex))
+                                                    ></span>
+                                                }
+                                            </div>
+                                            <div class="min-w-0">
+                                                <h3 class="truncate font-sans text-base font-semibold text-ink">(mix.name.as_str())</h3>
+                                                <p class="mt-0.5 font-mono text-xs text-muted">
+                                                    (mix.target_hex.as_str())
+                                                    " · " (mix.total_drops) " gotas"
+                                                    if let Some(ref rec) = mix.recipe {
+                                                        " · " (format!("{:.0}%", rec.match_score))
+                                                    }
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <form
+                                            method="post"
+                                            action=(format!("/misturas/{}/excluir", mix.id))
+                                            data-confirm=(format!("Remover a mistura \"{}\" da sua biblioteca?", mix.name))
+                                        >
+                                            <button
+                                                type="submit"
+                                                class="flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-paper text-muted transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
+                                                title="Remover mistura salva"
+                                                aria-label=(format!("Remover mistura {}", mix.name))
+                                            >
+                                                icon(data: ICON_TRASH)
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    if let Some(ref rec) = mix.recipe {
+                                        <div class="mt-3 flex flex-wrap gap-1.5">
+                                            for ing in &rec.ingredients {
+                                                <span class="inline-flex items-center gap-1.5 rounded-md border border-rule bg-paper px-2 py-1 font-mono text-[11px] text-ink">
+                                                    <span
+                                                        class="h-3 w-3 shrink-0 rounded-full border border-ink/15"
+                                                        style=(format!("background-color: {}", ing.hex))
+                                                    ></span>
+                                                    (ing.drops) "x #" (ing.code.as_str()) " " (ing.name.as_str()) " (" (ing.percentage) "%)"
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                if !user_projects.is_empty() {
+                                    <form method="post" action=(format!("/misturas/{}/aplicar", mix.id)) class="mt-4 flex flex-wrap items-center gap-2 border-t border-rule/70 pt-3">
+                                        <select
+                                            name="project_id"
+                                            aria-label="Escolher projeto para adicionar mistura"
+                                            class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:bg-white focus:outline-none"
+                                        >
+                                            for proj in &user_projects {
+                                                <option value=(proj.project.id.as_str())>(proj.project.name.as_str())</option>
+                                            }
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-paper-2"
+                                        >
+                                            icon(data: ICON_PLUS)
+                                            "Adicionar ao projeto"
+                                        </button>
+                                    </form>
+                                }
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+        )
+    };
+
+    render_html(cx, StatusCode::OK, page).await
+}
+
+#[route(POST "/paletas/{id}/excluir")]
+pub async fn paleta_delete_post(cx: &Cx) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    if let Some(palette_id) = path_id(cx) {
+        let db = context::<Database>(cx);
+        let _ = library::delete_saved_palette(db, &user.id, &palette_id).await;
+    }
+    see_other("/paletas?aviso=paleta_removida").into_response(cx)
+}
+
+#[route(POST "/paletas/{id}/aplicar")]
+pub async fn paleta_apply_post(
+    cx: &Cx,
+    Form(form): Form<ApplyToProjectForm>,
+) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let Some(palette_id) = path_id(cx) else {
+        return see_other("/paletas").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let added =
+        library::apply_palette_to_project(db, &user.id, &form.project_id, &palette_id).await?;
+    let dest = if added > 0 {
+        format!("/projetos/{}?aviso=paleta_aplicada", form.project_id)
+    } else {
+        "/paletas".to_string()
+    };
+    see_other(dest).into_response(cx)
+}
+
+#[route(POST "/misturas/{id}/excluir")]
+pub async fn mistura_delete_post(cx: &Cx) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    if let Some(mix_id) = path_id(cx) {
+        let db = context::<Database>(cx);
+        let _ = library::delete_saved_mix(db, &user.id, &mix_id).await;
+    }
+    see_other("/paletas?aviso=mistura_removida").into_response(cx)
+}
+
+#[route(POST "/misturas/{id}/aplicar")]
+pub async fn mistura_apply_post(
+    cx: &Cx,
+    Form(form): Form<ApplyToProjectForm>,
+) -> Result<Response> {
+    let user = match require_user(cx).await? {
+        Ok(u) => u,
+        Err(redirect) => return Ok(redirect),
+    };
+    let Some(mix_id) = path_id(cx) else {
+        return see_other("/paletas").into_response(cx);
+    };
+    let db = context::<Database>(cx);
+    let added = library::apply_mix_to_project(db, &user.id, &form.project_id, &mix_id).await?;
+    let dest = if let Some(color) = added {
+        format!(
+            "/projetos/{}?aviso=mistura_aplicada#cor-{}",
+            form.project_id, color.id
+        )
+    } else {
+        "/paletas".to_string()
+    };
+    see_other(dest).into_response(cx)
 }

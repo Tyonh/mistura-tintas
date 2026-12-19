@@ -12,6 +12,8 @@
   --color-danger: #b42318;
   --color-success: #1f7a4c;
   --color-warning: #b45309;
+  --color-studio: #111318;
+  --color-studio-2: #191c24;
 
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-sans: "Geist", system-ui, sans-serif;
@@ -25,6 +27,10 @@
 
   body {
     background-color: var(--color-paper);
+    background-image:
+      radial-gradient(rgba(31, 36, 48, 0.085) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(238, 234, 225, 0.35) 100%);
+    background-size: 22px 22px, 100% 100%;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -41,5 +47,78 @@
 
   .font-mono {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Quadro de ateliê (referência Poison Studio + bancada de pintura) */
+.studio-canvas {
+  position: relative;
+  background-color: #111318;
+  background-image:
+    radial-gradient(circle at 74% 46%, rgba(184, 74, 39, 0.22), transparent 52%),
+    radial-gradient(circle at 18% 85%, rgba(253, 186, 17, 0.08), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  box-shadow:
+    0 24px 55px -24px rgba(17, 19, 24, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.studio-frame {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.studio-frame:hover {
+  box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.8);
+}
+
+.sketch-card {
+  position: relative;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 2px 0 rgba(31, 36, 48, 0.05);
+}
+
+.sketch-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 74, 39, 0.45);
+  box-shadow: 0 10px 24px -14px rgba(31, 36, 48, 0.22);
+}
+
+.brush-accent {
+  position: relative;
+  display: inline-block;
+}
+
+.brush-accent::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 0.06em;
+  height: 0.22em;
+  background: linear-gradient(90deg, rgba(184, 74, 39, 0.85), rgba(229, 74, 52, 0.55));
+  border-radius: 999px;
+  transform: rotate(-1.2deg);
+  z-index: -1;
+}
+
+.swatch-dot {
+  transition: transform 160ms ease;
+}
+
+.swatch-dot:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-frame,
+  .sketch-card,
+  .swatch-dot {
+    transition: none;
+    transform: none !important;
   }
 }

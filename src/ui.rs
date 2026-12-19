@@ -27,6 +27,8 @@ pub const ICON_TRASH: IconData = iconify_icon!("lucide:trash-2");
 pub const ICON_ARROW_LEFT: IconData = iconify_icon!("lucide:arrow-left");
 pub const ICON_REFRESH: IconData = iconify_icon!("lucide:refresh-cw");
 pub const ICON_SAVE: IconData = iconify_icon!("lucide:save");
+pub const ICON_BOOKMARK: IconData = iconify_icon!("lucide:bookmark");
+pub const ICON_BOOKMARK_PLUS: IconData = iconify_icon!("lucide:bookmark-plus");
 
 #[component]
 pub async fn shell(
@@ -38,6 +40,7 @@ pub async fn shell(
 ) -> Result<impl View> {
     let nav_bancada = active == Some("bancada");
     let nav_projetos = active == Some("projetos");
+    let nav_paletas = active == Some("paletas");
 
     Ok(view! {
         <!DOCTYPE html>
@@ -53,15 +56,15 @@ pub async fn shell(
                 <script src="/assets/app.js" defer=(true)></script>
             </head>
             <body class="min-h-screen bg-paper text-ink antialiased">
-                <header class="sticky top-0 z-20 border-b border-rule bg-white/90 backdrop-blur-sm">
+                <header class="sticky top-0 z-20 border-b border-rule/90 bg-paper/90 backdrop-blur-md">
                     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
-                        <a href="/" class="flex items-center gap-2.5 text-ink no-underline">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                        <a href="/" class="group flex items-center gap-2.5 text-ink no-underline">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-studio text-[#f7f5f0] shadow-sm transition group-hover:bg-accent">
                                 icon(data: ICON_PALETTE, label: "Mistura Tintas")
                             </span>
                             <div>
                                 <span class="block font-editorial text-xl leading-none">"Mistura Tintas"</span>
-                                <span class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted">"Catálogo Acrilex"</span>
+                                <span class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted">"Ateliê · Catálogo Acrilex"</span>
                             </div>
                         </a>
 
@@ -85,6 +88,16 @@ pub async fn shell(
                                 })
                             >
                                 "Projetos"
+                            </a>
+                            <a
+                                href="/paletas"
+                                class=(if nav_paletas {
+                                    "inline-flex min-h-[40px] items-center rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-medium text-accent"
+                                } else {
+                                    "inline-flex min-h-[40px] items-center rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-paper-2 hover:text-ink"
+                                })
+                            >
+                                "Paletas"
                             </a>
 
                             if let Some(email) = user_email.as_deref() {
@@ -125,6 +138,13 @@ pub async fn shell(
                 <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
                     (child)
                 </main>
+
+                <footer class="mt-10 border-t border-rule/80 bg-paper/70">
+                    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-[11px] text-muted sm:px-6">
+                        <span>"MISTURA TINTAS · ATELIÊ DE MISTURA SUBTRATIVA"</span>
+                        <span>"95 CORES ACRILEX ACRÍLICA FOSCA · RECEITAS EM GOTAS"</span>
+                    </div>
+                </footer>
             </body>
         </html>
     })
