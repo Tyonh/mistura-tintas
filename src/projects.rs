@@ -1,11 +1,13 @@
 //! Gestão de projetos (pinturas e miniaturas), validação/redimensionamento seguro de imagens
 //! e extração automática de cores essenciais dominantes em CIELAB.
 
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
-use image::{DynamicImage, ImageFormat, imageops::FilterType};
+use image::{DynamicImage, ImageFormat, ImageReader, Limits, imageops::FilterType};
 use serde::Serialize;
 use sqlx::FromRow;
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 use crate::db::Database;
@@ -14,6 +16,12 @@ use crate::mixer::{self, Lab, MixPaint, MixRecipe, Rgb};
 
 pub const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024; // 10 MB
 pub const MAX_IMAGE_SIDE: u32 = 800;
+/// Limites antes de decodificar, contra "bombas" de imagem (arquivo pequeno, memória enorme).
+pub const MAX_SOURCE_SIDE: u32 = 12_000;
+pub const MAX_SOURCE_PIXELS: u64 = 50_000_000;
+const MAX_DECODE_ALLOC: u64 = 256 * 1024 * 1024;
+/// Decodificações simultâneas permitidas.
+static IMAGE_SLOTS: Semaphore = Semaphore::const_new(2);
 pub const DEFAULT_TOTAL_DROPS: u32 = 20;
 
 #[derive(Debug, Clone)]
@@ -31,6 +39,7 @@ pub enum ProjectError {
     InvalidKind,
     MissingImage,
     ImageTooLarge,
+    ImageDimensionsTooLarge,
     InvalidImageFormat,
     DecodeFailed,
     #[allow(dead_code)]
@@ -46,6 +55,7 @@ impl ProjectError {
             Self::InvalidKind => "Escolha a categoria Pintura ou Miniatura / Boneco.",
             Self::MissingImage => "Envie uma foto de referência (JPG, PNG ou WebP).",
             Self::ImageTooLarge => "A imagem ultrapassa o limite de 10 MB.",
+            Self::ImageDimensionsTooLarge => "A imagem é grande demais. Use até 50 megapixels.",
             Self::InvalidImageFormat => "Formato não aceito. Envie apenas JPG, PNG ou WebP.",
             Self::DecodeFailed => "Não foi possível ler esta imagem. Tente outro arquivo JPG, PNG ou WebP.",
             Self::StorageFailed(_) => "Falha ao salvar a imagem no servidor. Tente novamente.",
@@ -127,8 +137,23 @@ pub fn validate_and_resize_image(bytes: &[u8]) -> Result<DynamicImage, ProjectEr
         return Err(ProjectError::InvalidImageFormat);
     }
 
-    let img = image::load_from_memory_with_format(bytes, format)
+    let (width, height) = ImageReader::with_format(Cursor::new(bytes), format)
+        .into_dimensions()
         .map_err(|_| ProjectError::DecodeFailed)?;
+    if width > MAX_SOURCE_SIDE
+        || height > MAX_SOURCE_SIDE
+        || u64::from(width) * u64::from(height) > MAX_SOURCE_PIXELS
+    {
+        return Err(ProjectError::ImageDimensionsTooLarge);
+    }
+
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_SOURCE_SIDE);
+    limits.max_image_height = Some(MAX_SOURCE_SIDE);
+    limits.max_alloc = Some(MAX_DECODE_ALLOC);
+    reader.limits(limits);
+    let img = reader.decode().map_err(|_| ProjectError::DecodeFailed)?;
 
     if img.width() == 0 || img.height() == 0 {
         return Err(ProjectError::DecodeFailed);
@@ -466,8 +491,20 @@ pub async fn create_project(
     };
 
     // Valida formato real e redimensiona ANTES de tocar no disco ou no banco
-    let resized = validate_and_resize_image(image_bytes)?;
-    let extracted = extract_essential_colors(&resized);
+    // Trabalho pesado de CPU: fora das threads do servidor e com concorrência limitada.
+    let slot = IMAGE_SLOTS
+        .acquire()
+        .await
+        .map_err(|e| ProjectError::StorageFailed(e.to_string()))?;
+    let owned_bytes = image_bytes.to_vec();
+    let (resized, extracted) = tokio::task::spawn_blocking(move || {
+        let resized = validate_and_resize_image(&owned_bytes)?;
+        let extracted = extract_essential_colors(&resized);
+        Ok::<_, ProjectError>((resized, extracted))
+    })
+    .await
+    .map_err(|e| ProjectError::StorageFailed(e.to_string()))??;
+    drop(slot);
 
     let project_id = Uuid::new_v4().to_string();
     let filename = format!("{project_id}.png");
@@ -948,7 +985,6 @@ pub async fn save_custom_color_recipe(
 mod tests {
     use super::*;
     use image::{ImageBuffer, Rgba};
-    use std::io::Cursor;
 
     fn make_quadrant_png(width: u32, height: u32) -> Vec<u8> {
         let mut img: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::new(width, height);

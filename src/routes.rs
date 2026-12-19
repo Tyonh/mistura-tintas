@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use topcoat::{
     Result,
@@ -8,6 +10,7 @@ use topcoat::{
         content::{Form, Json, multipart::Multipart},
         error::see_other,
         header, page, parse_query_params, raw_path_params,
+        request::client_ip,
         response::{IntoResponse, Response},
         route,
     },
@@ -29,6 +32,7 @@ use crate::catalog;
 use crate::db::Database;
 use crate::inventory::{self, BenchFilter, StrengthLevel};
 use crate::library;
+use crate::limits::RateLimiter;
 use crate::projects::{self, UploadDir};
 use crate::ui::{
     ICON_ALERT, ICON_ARROW_LEFT, ICON_BOOKMARK, ICON_BOOKMARK_PLUS, ICON_CHECK, ICON_DROPLET,
@@ -453,13 +457,14 @@ async fn render_register_view(
                         >
                     </div>
                     <div>
-                        <label for="password" class="block text-sm font-medium text-ink">"Senha (mínimo 6 caracteres)"</label>
+                        <label for="password" class="block text-sm font-medium text-ink">"Senha (mínimo 8 caracteres)"</label>
                         <input
                             id="password"
                             name="password"
                             type="password"
                             required=(true)
-                            minlength="6"
+                            minlength="8"
+                            maxlength="128"
                             autocomplete="new-password"
                             class="mt-1.5 block w-full min-h-[44px] rounded-lg border border-rule bg-paper px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                         >
@@ -471,7 +476,8 @@ async fn render_register_view(
                             name="confirm_password"
                             type="password"
                             required=(true)
-                            minlength="6"
+                            minlength="8"
+                            maxlength="128"
                             autocomplete="new-password"
                             class="mt-1.5 block w-full min-h-[44px] rounded-lg border border-rule bg-paper px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                         >
@@ -494,6 +500,19 @@ async fn render_register_view(
     render_html(cx, status, page).await
 }
 
+const TOO_MANY_ATTEMPTS: &str = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
+
+/// Endereço do cliente para o limite de taxa. Atrás de um proxy local todos
+/// aparecem com o mesmo IP, e o limite por e-mail continua valendo.
+fn client_key(cx: &Cx) -> String {
+    client_ip(cx).map_or_else(|| "local".to_string(), |ip| ip.to_string())
+}
+
+fn too_many_requests(mut resp: Response) -> Response {
+    *resp.status_mut() = StatusCode::TOO_MANY_REQUESTS;
+    resp
+}
+
 #[route(GET "/entrar")]
 pub async fn login_get(cx: &Cx) -> Result<Response> {
     let db = context::<Database>(cx);
@@ -506,8 +525,20 @@ pub async fn login_get(cx: &Cx) -> Result<Response> {
 #[route(POST "/entrar")]
 pub async fn login_post(cx: &Cx, Form(form): Form<LoginForm>) -> Result<Response> {
     let db = context::<Database>(cx);
+    let limiter = context::<RateLimiter>(cx);
+    let ip = client_key(cx);
+    let email = auth::normalize_email(&form.email).unwrap_or_default();
+    let account_key = format!("login:{ip}:{email}");
+    let window = Duration::from_secs(15 * 60);
+    if !limiter.allow(&format!("login-ip:{ip}"), 50, window)
+        || !limiter.allow(&account_key, 5, window)
+    {
+        let resp = render_login_view(cx, &form.email, Some(TOO_MANY_ATTEMPTS)).await?;
+        return Ok(too_many_requests(resp));
+    }
     match auth::authenticate_user(db, &form.email, &form.password).await {
         Ok(user) => {
+            limiter.clear(&account_key);
             auth::create_session(cx, db, &user.id).await?;
             see_other("/bancada").into_response(cx)
         }
@@ -527,6 +558,11 @@ pub async fn register_get(cx: &Cx) -> Result<Response> {
 #[route(POST "/cadastro")]
 pub async fn register_post(cx: &Cx, Form(form): Form<RegisterForm>) -> Result<Response> {
     let db = context::<Database>(cx);
+    let key = format!("cadastro:{}", client_key(cx));
+    if !context::<RateLimiter>(cx).allow(&key, 10, Duration::from_secs(60 * 60)) {
+        let resp = render_register_view(cx, &form.email, Some(TOO_MANY_ATTEMPTS)).await?;
+        return Ok(too_many_requests(resp));
+    }
     match auth::register_user(db, &form.email, &form.password, &form.confirm_password).await {
         Ok(user) => {
             auth::create_session(cx, db, &user.id).await?;

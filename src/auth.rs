@@ -1,3 +1,4 @@
+use std::sync::OnceLock;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use argon2::password_hash::rand_core::OsRng;
@@ -9,6 +10,7 @@ use topcoat::{
     cookie::{Cookie, Cookies, SameSite, cookies},
     session::{self, Token, TokenStore, TokenStoreFuture},
 };
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 use crate::db::Database;
@@ -33,7 +35,7 @@ impl AuthError {
     pub fn message(&self) -> &'static str {
         match self {
             Self::InvalidEmail => "Informe um endereço de e-mail válido.",
-            Self::WeakPassword => "A senha precisa ter pelo menos 6 caracteres.",
+            Self::WeakPassword => "A senha precisa ter entre 8 e 128 caracteres.",
             Self::PasswordMismatch => "As senhas digitadas não conferem.",
             Self::EmailAlreadyExists => "Já existe uma conta cadastrada com este e-mail.",
             Self::InvalidCredentials => "E-mail ou senha incorretos.",
@@ -110,6 +112,30 @@ impl TokenStore for AppCookieTokenStore {
     }
 }
 
+pub const MIN_PASSWORD_CHARS: usize = 8;
+pub const MAX_PASSWORD_CHARS: usize = 128;
+
+/// O argon2 consome CPU e memória: poucos cálculos por vez, fora das threads do servidor.
+static HASH_SLOTS: Semaphore = Semaphore::const_new(4);
+
+async fn run_hashing<T: Send + 'static>(
+    job: impl FnOnce() -> T + Send + 'static,
+) -> std::result::Result<T, AuthError> {
+    let _slot = HASH_SLOTS
+        .acquire()
+        .await
+        .map_err(|e| AuthError::Internal(e.to_string()))?;
+    tokio::task::spawn_blocking(job)
+        .await
+        .map_err(|e| AuthError::Internal(e.to_string()))
+}
+
+/// Hash usado quando o e-mail não existe, para o tempo de resposta não revelar contas.
+fn dummy_hash() -> &'static str {
+    static HASH: OnceLock<String> = OnceLock::new();
+    HASH.get_or_init(|| hash_password("senha-inexistente").unwrap_or_default())
+}
+
 fn now_unix() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -150,14 +176,15 @@ pub async fn register_user(
     confirm_password: &str,
 ) -> std::result::Result<User, AuthError> {
     let email = normalize_email(raw_email).ok_or(AuthError::InvalidEmail)?;
-    if password.chars().count() < 6 {
+    if !(MIN_PASSWORD_CHARS..=MAX_PASSWORD_CHARS).contains(&password.chars().count()) {
         return Err(AuthError::WeakPassword);
     }
     if password != confirm_password {
         return Err(AuthError::PasswordMismatch);
     }
 
-    let password_hash = hash_password(password)?;
+    let owned_password = password.to_string();
+    let password_hash = run_hashing(move || hash_password(&owned_password)).await??;
     let id = Uuid::new_v4().to_string();
     let created_at = now_unix().to_string();
 
@@ -194,13 +221,20 @@ pub async fn authenticate_user(
     .await
     .map_err(|e| AuthError::Internal(e.to_string()))?;
 
-    let Some((id, stored_email, stored_hash)) = row else {
+    let owned_password = password.to_string();
+    let stored = row.as_ref().map(|(_, _, hash)| hash.clone());
+    let valid = run_hashing(move || match stored {
+        Some(hash) => verify_password(&owned_password, &hash),
+        None => {
+            verify_password(&owned_password, dummy_hash());
+            false
+        }
+    })
+    .await?;
+
+    let Some((id, stored_email, _)) = row.filter(|_| valid) else {
         return Err(AuthError::InvalidCredentials);
     };
-
-    if !verify_password(password, &stored_hash) {
-        return Err(AuthError::InvalidCredentials);
-    }
 
     Ok(User {
         id,
@@ -209,6 +243,14 @@ pub async fn authenticate_user(
 }
 
 pub async fn create_session(cx: &Cx, db: &Database, user_id: &str) -> Result<()> {
+    // Remove a sessão anterior deste navegador e as sessões já vencidas.
+    destroy_session(cx, db).await?;
+    sqlx::query("DELETE FROM sessions WHERE expires_at <= ?")
+        .bind(now_unix())
+        .execute(db.pool())
+        .await
+        .map_err(|e| topcoat::Error::msg(e.to_string()))?;
+
     let sess = session::start(cx).await?;
     let now = now_unix();
     let expires_at = now + 30 * 24 * 3600;

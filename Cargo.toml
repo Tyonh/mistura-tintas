@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 topcoat = { version = "=0.12.1", features = ["tailwind", "icon-iconify", "font-fontsource", "multipart", "fs", "tower"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "signal"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "signal", "sync"] }
 sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
 argon2 = "0.5"
 tower-http = { version = "0.6", features = ["trace", "limit"] }

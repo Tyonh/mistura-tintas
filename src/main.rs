@@ -3,9 +3,12 @@ mod catalog;
 mod db;
 mod inventory;
 mod library;
+mod limits;
 mod mixer;
 mod projects;
 mod routes;
+#[cfg(test)]
+mod security_tests;
 mod ui;
 
 use std::path::PathBuf;
@@ -26,7 +29,7 @@ style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; \
 font-src 'self' data: https://cdn.jsdelivr.net; \
 img-src 'self' data: blob:; \
 script-src 'self'; \
-object-src 'none'; base-uri 'self'; form-action 'self'";
+object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 #[layer("/")]
 async fn security_headers(cx: &Cx, body: Body, next: Next<'_>) -> Result<Response> {
@@ -38,6 +41,7 @@ async fn security_headers(cx: &Cx, body: Body, next: Next<'_>) -> Result<Respons
         header::X_CONTENT_TYPE_OPTIONS,
         HeaderValue::from_static("nosniff"),
     );
+    h.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
     h.insert(
         header::REFERRER_POLICY,
         HeaderValue::from_static("same-origin"),
@@ -53,6 +57,7 @@ pub fn build_router_with_store(
     Router::builder()
         .with(db)
         .with(upload_dir)
+        .with(limits::RateLimiter::default())
         .with(SessionTokenStore::new(store))
         .layer(TowerLayer::new(TraceLayer::new_for_http()))
         .layer(CookieLayer::new())

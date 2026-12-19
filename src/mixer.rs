@@ -580,6 +580,9 @@ pub fn calculate_recipe(
     })
 }
 
+/// Máximo de gotas aceito numa receita ajustada à mão.
+pub const MAX_CUSTOM_DROPS: u64 = 1_000;
+
 /// Avalia uma receita customizada escolhida no prato interativo (`(paint_id, drops)`),
 /// usando exclusivamente tintas presentes em `inventory`, simulando a mistura Kubelka-Munk,
 /// recalculando porcentagens fechando 100% e a fidelidade CIEDE2000 contra `target_hex`.
@@ -590,6 +593,12 @@ pub fn evaluate_custom_recipe(
 ) -> Option<MixRecipe> {
     let target_rgb = Rgb::from_hex(target_hex)?;
     let target_lab = target_rgb.to_lab();
+
+    // Limita o total de gotas: valores enormes estourariam a soma em u32.
+    let requested: u64 = drops_by_paint.iter().map(|(_, d)| u64::from(*d)).sum();
+    if requested > MAX_CUSTOM_DROPS {
+        return None;
+    }
 
     let mut chosen: Vec<(&MixPaint, u32)> = Vec::new();
     for (paint_id, drops) in drops_by_paint {
