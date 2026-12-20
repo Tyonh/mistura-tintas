@@ -55,11 +55,11 @@ pub async fn shell(
                 <link rel="stylesheet" href="/assets/app.css">
                 <script src="/assets/app.js" defer=(true)></script>
             </head>
-            <body class="min-h-screen bg-paper text-ink antialiased">
-                <header class="sticky top-0 z-20 border-b border-rule/90 bg-paper/90 backdrop-blur-md">
+            <body class="min-h-screen overflow-x-hidden bg-paper text-ink antialiased">
+                <header class="sticky top-0 z-20 border-b border-rule bg-[#0d0f13]/92 backdrop-blur-md">
                     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
                         <a href="/" class="group flex items-center gap-2.5 text-ink no-underline">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-studio text-[#f7f5f0] shadow-sm transition group-hover:bg-accent">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center border border-accent/60 bg-accent/15 text-accent transition group-hover:bg-accent group-hover:text-white">
                                 icon(data: ICON_PALETTE, label: "Mistura Tintas")
                             </span>
                             <div>
@@ -139,7 +139,7 @@ pub async fn shell(
                     (child)
                 </main>
 
-                <footer class="mt-10 border-t border-rule/80 bg-paper/70">
+                <footer class="mt-10 border-t border-rule bg-[#0d0f13]/80">
                     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 font-mono text-[11px] text-muted sm:px-6">
                         <span>"MISTURA TINTAS · ATELIÊ DE MISTURA SUBTRATIVA"</span>
                         <span>"95 CORES ACRILEX ACRÍLICA FOSCA · RECEITAS EM GOTAS"</span>

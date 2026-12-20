@@ -634,6 +634,118 @@
         });
       });
     }
+
+    // Revelação interativa da miniatura: primer cinza -> versão pintada
+    document.querySelectorAll("[data-hero-paint-stage]").forEach((stage) => {
+      const paintedLayer = stage.querySelector(".hero-painted-layer");
+      const wrap = stage.parentElement;
+      const label = wrap ? wrap.querySelector("[data-hero-paint-label]") : null;
+      const bar = wrap ? wrap.querySelector("[data-hero-paint-bar]") : null;
+      if (!paintedLayer) return;
+
+      const TARGET_DISTANCE = 420; // px de movimento sobre a miniatura para completar a pintura
+      let painted = false;
+      let progress = 0;
+      let lastPt = null;
+
+      const setOrigin = (clientX, clientY) => {
+        const rect = paintedLayer.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const px = clamp(((clientX - rect.left) / rect.width) * 100, 0, 100);
+        const py = clamp(((clientY - rect.top) / rect.height) * 100, 0, 100);
+        stage.style.setProperty("--paint-x", `${px.toFixed(1)}%`);
+        stage.style.setProperty("--paint-y", `${py.toFixed(1)}%`);
+      };
+
+      const syncUi = () => {
+        stage.dataset.painted = painted ? "true" : "false";
+        if (bar) {
+          bar.style.width = `${Math.round((painted ? 1 : progress) * 100)}%`;
+        }
+        if (label) {
+          if (painted) {
+            label.textContent = "Pintura concluída · clique para voltar ao primer";
+          } else if (progress > 0.05) {
+            label.textContent = `Pintando miniatura · ${Math.round(progress * 100)}%`;
+          } else {
+            label.textContent = "Passe o cursor ou clique para pintar";
+          }
+        }
+      };
+
+      const completePaint = () => {
+        const rect = paintedLayer.getBoundingClientRect();
+        const fullRadius = Math.ceil(Math.hypot(rect.width || 800, rect.height || 800)) + 40;
+        painted = true;
+        progress = 1;
+        stage.classList.remove("is-brushing");
+        stage.style.setProperty("--reveal-r", `${fullRadius}px`);
+        syncUi();
+      };
+
+      const resetPrimer = () => {
+        painted = false;
+        progress = 0;
+        lastPt = null;
+        stage.classList.remove("is-brushing");
+        stage.style.setProperty("--reveal-r", "0px");
+        syncUi();
+      };
+
+      stage.addEventListener("pointermove", (ev) => {
+        if (painted) return;
+        setOrigin(ev.clientX, ev.clientY);
+        stage.classList.add("is-brushing");
+        if (lastPt) {
+          const dist = Math.hypot(ev.clientX - lastPt.x, ev.clientY - lastPt.y);
+          progress = clamp(progress + dist / TARGET_DISTANCE, 0, 1);
+        } else {
+          progress = Math.max(progress, 0.08);
+        }
+        lastPt = { x: ev.clientX, y: ev.clientY };
+
+        if (progress >= 1) {
+          completePaint();
+          return;
+        }
+        const rect = paintedLayer.getBoundingClientRect();
+        const maxSide = Math.max(rect.width, rect.height) || 500;
+        const radiusPx = maxSide * (0.14 + progress * 0.34);
+        stage.style.setProperty("--reveal-r", `${radiusPx.toFixed(1)}px`);
+        syncUi();
+      });
+
+      stage.addEventListener("pointerleave", () => {
+        lastPt = null;
+        if (painted) return;
+        stage.classList.remove("is-brushing");
+        progress = 0;
+        stage.style.setProperty("--reveal-r", "0px");
+        syncUi();
+      });
+
+      stage.addEventListener("click", (ev) => {
+        setOrigin(ev.clientX, ev.clientY);
+        if (painted) {
+          resetPrimer();
+        } else {
+          completePaint();
+        }
+      });
+
+      stage.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          stage.style.setProperty("--paint-x", "50%");
+          stage.style.setProperty("--paint-y", "50%");
+          if (painted) {
+            resetPrimer();
+          } else {
+            completePaint();
+          }
+        }
+      });
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {

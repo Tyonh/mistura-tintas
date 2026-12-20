@@ -15,7 +15,7 @@ Aplicativo web responsivo em **Rust** para artistas, artesãos e pintores de min
 - **Motor subtrativo de mistura (Beer-Lambert em 10 bandas + CIEDE2000):** gera receitas usando **exclusivamente as tintas da bancada da conta**, com gotas inteiras (`10`, `20` ou `40` gotas), porcentagens fechando `100%`, barra proporcional visual, comparação `Alvo vs Mistura` e alerta de família faltante.
 - **Prato interativo de mistura:** ajuste `+1 / -1` gota em tempo real no navegador, teste outras tintas da bancada e salve a receita customizada no caderno do projeto.
 - **Paletas & Misturas Salvas (`/paletas`):** salve a paleta inteira de um projeto ou uma mistura individual (preservando ajustes manuais feitos no prato) para reaplicar em novos projetos com isolamento por conta.
-- **Capa de Ateliê:** abertura em quadro escuro de galeria com arte de miniatura em primer cinza (`assets/hero-miniature.jpg`), efeito de inclinação 3D suave e textura de papel pontilhado no app.
+- **Capa de Ateliê:** abertura em galeria escura com miniatura em primer cinza que se revela pintada ao passar o cursor, clicar ou usar o teclado (`assets/hero-miniature.png` e `assets/hero-miniature-painted.png`), inclinação 3D suave e textura de papel pontilhado no app.
 
 ## Stack técnica
 

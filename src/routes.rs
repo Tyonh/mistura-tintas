@@ -38,7 +38,8 @@ use crate::ui::{
 
 const APP_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/tailwind.css"));
 const APP_JS: &str = include_str!("../assets/app.js");
-const HERO_MINIATURE_JPG: &[u8] = include_bytes!("../assets/hero-miniature.jpg");
+const HERO_MINIATURE_PNG: &[u8] = include_bytes!("../assets/hero-miniature.png");
+const HERO_MINIATURE_PAINTED_PNG: &[u8] = include_bytes!("../assets/hero-miniature-painted.png");
 
 #[derive(Deserialize)]
 pub struct LoginForm {
@@ -159,16 +160,30 @@ pub async fn app_js(cx: &Cx) -> Result<Response> {
     Ok(resp)
 }
 
-#[route(GET "/assets/hero-miniature.jpg")]
-pub async fn hero_miniature_jpg(cx: &Cx) -> Result<Response> {
-    let mut resp = HERO_MINIATURE_JPG.to_vec().into_response(cx)?;
+#[route(GET "/assets/hero-miniature.png")]
+pub async fn hero_miniature_png(cx: &Cx) -> Result<Response> {
+    let mut resp = HERO_MINIATURE_PNG.to_vec().into_response(cx)?;
     resp.headers_mut().insert(
         header::CONTENT_TYPE,
-        HeaderValue::from_static("image/jpeg"),
+        HeaderValue::from_static("image/png"),
     );
     resp.headers_mut().insert(
         header::CACHE_CONTROL,
-        HeaderValue::from_static("public, max-age=86400"),
+        HeaderValue::from_static("no-cache"),
+    );
+    Ok(resp)
+}
+
+#[route(GET "/assets/hero-miniature-painted.png")]
+pub async fn hero_miniature_painted_png(cx: &Cx) -> Result<Response> {
+    let mut resp = HERO_MINIATURE_PAINTED_PNG.to_vec().into_response(cx)?;
+    resp.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("image/png"),
+    );
+    resp.headers_mut().insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-cache"),
     );
     Ok(resp)
 }
@@ -208,59 +223,111 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
 
     Ok(view! {
         shell(title: "Início", user_email: user_email,
-            <section class="studio-canvas overflow-hidden rounded-2xl border border-white/10 p-5 text-[#f7f5f0] sm:p-8 lg:p-10">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
+            <section class="studio-hero relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -mt-6 w-screen overflow-hidden border-b border-rule text-[#f2eee6] sm:-mt-8">
+                <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-white/55 sm:px-8">
                     <span class="inline-flex items-center gap-2">
-                        <span class="inline-block h-2 w-2 rounded-full bg-[#E54A34]"></span>
+                        <span class="inline-block h-2 w-2 bg-[#E54A34]"></span>
                         "PRANCHA 01 · ATELIÊ DE MISTURA FÍSICA"
                     </span>
                     <span>(total_paints) " CORES ACRILEX · BEER-LAMBERT 10 BANDAS"</span>
                 </div>
 
-                <div class="mt-6 grid items-center gap-8 lg:grid-cols-12">
-                    <div class="lg:col-span-6">
-                        <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-white/80">
+                <div class="relative mx-auto grid min-h-[78vh] max-w-[1440px] items-center gap-6 px-5 py-8 sm:px-8 lg:grid-cols-12 lg:py-10">
+                    <div class="relative z-10 order-2 flex flex-col justify-center lg:order-1 lg:col-span-4">
+                        <p class="inline-flex w-fit items-center gap-2 border border-white/20 bg-white/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/80">
                             icon(data: ICON_SPARKLES)
-                            "Do cinza do primer à receita exata no prato"
+                            "Do cinza do primer à cor exata"
                         </p>
-                        <h1 class="mt-4 font-editorial text-5xl leading-[0.98] tracking-tight text-[#f7f5f0] sm:text-6xl">
+                        <h1 class="mt-5 font-editorial text-5xl leading-[0.94] tracking-tight text-[#f2eee6] sm:text-6xl lg:text-[4.4rem]">
                             "Pinte com as tintas da sua "
-                            <span class="brush-accent italic text-[#f7f5f0]">"bancada"</span>
+                            <span class="brush-accent italic text-[#f2eee6]">"bancada"</span>
                             "."
                         </h1>
-                        <p class="mt-4 max-w-xl text-sm leading-relaxed text-white/70 sm:text-base">
+                        <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
                             "Marque os potes Acrilex que você já tem, suba a foto da sua miniatura ou pintura e receba receitas exatas em gotas inteiras, com prato ao vivo e paletas reutilizáveis."
                         </p>
+                    </div>
 
-                        <div class="mt-6 flex flex-wrap gap-3">
+                    <div class="relative order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-4" data-hero-tilt=(true)>
+                        <div
+                            class="hero-model-stage hero-paint-stage relative flex w-full cursor-crosshair select-none items-center justify-center"
+                            data-hero-tilt-card=(true)
+                            data-hero-paint-stage=(true)
+                            data-painted="false"
+                            role="button"
+                            tabindex="0"
+                            aria-label="Interaja com a miniatura para revelar a versão pintada"
+                        >
+                            <div class="relative inline-grid max-h-[70vh] max-w-[115%] place-items-center">
+                                <img
+                                    src="/assets/hero-miniature.png"
+                                    alt="Miniatura Sanguinary Guard sem pintura em primer cinza recortada sobre a textura do ateliê"
+                                    draggable="false"
+                                    class="hero-primer-layer col-start-1 row-start-1 block max-h-[70vh] w-auto max-w-full object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.85)]"
+                                >
+                                <img
+                                    src="/assets/hero-miniature-painted.png"
+                                    alt="Miniatura Sanguinary Guard pintada em dourado, asas peroladas e vermelho Blood Angels"
+                                    draggable="false"
+                                    class="hero-painted-layer pointer-events-none col-start-1 row-start-1 block max-h-[70vh] w-auto max-w-full object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.85)]"
+                                >
+                            </div>
+                        </div>
+                        <div class="mt-3 flex w-full max-w-[260px] flex-col items-center gap-1.5">
+                            <span
+                                class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55 transition-colors"
+                                data-hero-paint-label=(true)
+                            >
+                                "Passe o cursor ou clique para pintar"
+                            </span>
+                            <div class="h-[2px] w-full bg-white/10">
+                                <div
+                                    class="h-full w-0 bg-accent transition-[width] duration-150 ease-out"
+                                    data-hero-paint-bar=(true)
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 order-3 flex flex-col justify-center gap-6 lg:col-span-4 lg:items-end lg:text-right">
+                        <div class="flex w-full max-w-xs flex-col gap-2.5">
                             <a
                                 href="/bancada"
-                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25 transition hover:bg-accent-hover"
+                                class="inline-flex min-h-[48px] w-full items-center justify-between border border-accent bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent-hover"
                             >
-                                icon(data: ICON_LAYERS)
-                                "Montar Minha Bancada"
+                                <span class="inline-flex items-center gap-2">
+                                    icon(data: ICON_LAYERS)
+                                    "Montar Minha Bancada"
+                                </span>
+                                <span class="font-mono text-xs">"→"</span>
                             </a>
                             <a
                                 href="/projetos"
-                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-medium text-[#f7f5f0] transition hover:border-white/40 hover:bg-white/10"
+                                class="inline-flex min-h-[48px] w-full items-center justify-between border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-medium text-[#f2eee6] transition hover:border-white/50 hover:bg-white/10"
                             >
-                                icon(data: ICON_PIPETTE)
-                                "Abrir Projetos"
+                                <span class="inline-flex items-center gap-2">
+                                    icon(data: ICON_PIPETTE)
+                                    "Abrir Projetos"
+                                </span>
+                                <span class="font-mono text-xs text-white/60">"→"</span>
                             </a>
                             <a
                                 href="/paletas"
-                                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-white/75 transition hover:border-white/25 hover:text-white"
+                                class="inline-flex min-h-[48px] w-full items-center justify-between border border-white/15 px-5 py-2.5 text-sm font-medium text-white/80 transition hover:border-white/35 hover:text-white"
                             >
-                                icon(data: ICON_BOOKMARK)
-                                "Paletas Salvas"
+                                <span class="inline-flex items-center gap-2">
+                                    icon(data: ICON_BOOKMARK)
+                                    "Paletas Salvas"
+                                </span>
+                                <span class="font-mono text-xs text-white/50">"→"</span>
                             </a>
                         </div>
 
-                        <div class="mt-7 border-t border-white/10 pt-4">
+                        <div class="w-full max-w-xs border-t border-white/10 pt-4 text-left">
                             <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-                                "Amostra de pigmentos nacionais · Acrilex Acrílica Fosca"
+                                "Pigmentos Acrilex · Kit exemplo"
                             </p>
-                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                            <div class="mt-2.5 grid grid-cols-2 gap-1.5">
                                 for (code, name, hex) in [
                                     ("507", "Vermelho Fogo", "#E54A34"),
                                     ("505", "Amarelo Ouro", "#FDBA11"),
@@ -269,80 +336,56 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
                                     ("519", "Branco", "#FFFFFF"),
                                     ("520", "Preto", "#1D1B18"),
                                 ] {
-                                    <span class="swatch-dot inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/85">
+                                    <span class="swatch-chip inline-flex items-center gap-1.5 border border-white/15 bg-white/5 px-2 py-1 font-mono text-[10px] text-white/85">
                                         <span
-                                            class="h-3 w-3 rounded-full border border-white/30"
+                                            class="h-2.5 w-2.5 shrink-0 border border-white/30"
                                             style=(format!("background-color: {hex}"))
                                         ></span>
-                                        "#" (code) " " (name)
+                                        <span class="truncate">"#" (code) " " (name)</span>
                                     </span>
                                 }
                             </div>
                         </div>
                     </div>
-
-                    <div class="lg:col-span-6">
-                        <div class="relative mx-auto max-w-xl" data-hero-tilt=(true)>
-                            <span class="pointer-events-none absolute -top-2.5 -left-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
-                            <span class="pointer-events-none absolute -top-2.5 -right-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
-                            <span class="pointer-events-none absolute -bottom-2.5 -left-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
-                            <span class="pointer-events-none absolute -bottom-2.5 -right-2.5 z-10 font-mono text-xs text-white/45">"+"</span>
-
-                            <figure class="studio-frame overflow-hidden rounded-xl border border-white/15 bg-[#0c0d11]" data-hero-tilt-card=(true)>
-                                <img
-                                    src="/assets/hero-miniature.jpg"
-                                    alt="Miniatura estilo Warhammer sem pintura em primer cinza com pincelada vermelha e pincel de ateliê"
-                                    class="block aspect-[4/3] w-full object-cover"
-                                >
-                                <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#14171f]/95 px-3.5 py-2.5 font-mono text-[11px] text-white/75">
-                                    <span class="inline-flex items-center gap-2">
-                                        <span class="h-2.5 w-2.5 rounded-full bg-[#9B422C] ring-2 ring-white/25"></span>
-                                        "EXEMPLO · 17x #507 + 3x #520"
-                                    </span>
-                                    <span class="text-[#E54A34]">"BASE EM PRIMER → COR REAL"</span>
-                                </figcaption>
-                            </figure>
-                        </div>
-                    </div>
                 </div>
             </section>
 
-            <section class="mt-7 grid gap-4 sm:grid-cols-3">
-                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+            <section class="mt-10 grid gap-5 sm:grid-cols-3">
+                <article class="sketch-card border border-rule p-6">
                     <div class="flex items-center justify-between">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                        <div class="flex h-10 w-10 items-center justify-center border border-rule bg-paper text-accent">
                             icon(data: ICON_LAYERS)
                         </div>
                         <span class="font-mono text-xs text-muted">"01 / BANCADA"</span>
                     </div>
-                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Suas tintas reais"</h2>
-                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                    <h2 class="mt-4 font-editorial text-3xl text-ink">"Suas tintas reais"</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">
                         "Marque só os potes Acrilex que você tem na mesa. Nenhuma receita pede tinta que falta na sua estante."
                     </p>
                 </article>
 
-                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+                <article class="sketch-card border border-rule p-6">
                     <div class="flex items-center justify-between">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                        <div class="flex h-10 w-10 items-center justify-center border border-rule bg-paper text-accent">
                             icon(data: ICON_PIPETTE)
                         </div>
                         <span class="font-mono text-xs text-muted">"02 / REFERÊNCIA"</span>
                     </div>
-                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Foto + conta-gotas"</h2>
-                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                    <h2 class="mt-4 font-editorial text-3xl text-ink">"Foto + conta-gotas"</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">
                         "Suba a referência da miniatura ou quadro, extraia a paleta essencial ou clique em qualquer detalhe com o conta-gotas."
                     </p>
                 </article>
 
-                <article class="sketch-card rounded-xl border border-rule bg-white/95 p-5">
+                <article class="sketch-card border border-rule p-6">
                     <div class="flex items-center justify-between">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-rule bg-paper text-accent">
+                        <div class="flex h-10 w-10 items-center justify-center border border-rule bg-paper text-accent">
                             icon(data: ICON_DROPLET)
                         </div>
                         <span class="font-mono text-xs text-muted">"03 / PRATO & PALETAS"</span>
                     </div>
-                    <h2 class="mt-3.5 font-editorial text-2xl text-ink">"Gotas, % e reuso"</h2>
-                    <p class="mt-1.5 text-sm leading-relaxed text-muted">
+                    <h2 class="mt-4 font-editorial text-3xl text-ink">"Gotas, % e reuso"</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">
                         "Ajuste gota a gota no prato ao vivo e salve suas paletas e misturas favoritas para aplicar em novos projetos."
                     </p>
                 </article>
