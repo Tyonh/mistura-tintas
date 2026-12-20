@@ -4,3 +4,6 @@
 *.db-shm
 *.db-wal
 .env
+.venv/
+node_modules/
+*.log

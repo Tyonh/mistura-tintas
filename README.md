@@ -2,6 +2,10 @@
 
 Aplicativo web responsivo em **Rust** para artistas, artesãos e pintores de miniaturas descobrirem **como misturar suas próprias tintas Acrilex** para atingir as cores essenciais de qualquer imagem de referência (pintura, tela ou miniatura/boneco), com receitas práticas em **gotas inteiras e porcentagens**.
 
+![Rust](https://img.shields.io/badge/Rust-2024-orange)
+
+> **English summary:** a Rust web app that helps painters mix their own Acrilex paints to match the colours of a reference photo, with recipes in whole drops and percentages.
+
 > **Status:** MVP completo e funcional em ambiente local (hospedagem/subdomínio a definir).
 
 ## Funcionalidades
@@ -33,28 +37,59 @@ Pré-requisito: [Rust toolchain](https://rustup.rs/) (edição 2024).
 git clone https://github.com/Tyonh/mistura-tintas.git
 cd mistura-tintas
 
-# Rodar os testes automatizados (18 testes unitários e de integração)
+# Rodar os testes (unidade, integração e segurança)
 cargo test
 
 # Subir o servidor local (padrão: http://127.0.0.1:3000)
 cargo run
 ```
 
-Para expor na rede local ou Tailscale em outra porta:
+Para acessar de outro aparelho, mantenha o servidor em `127.0.0.1` e publique por um proxy com HTTPS em rede privada (por exemplo, Tailscale Serve), com `COOKIE_SECURE=true`.
 
-```bash
-HOST=0.0.0.0 PORT=3080 cargo run
+## Configuração
+
+O programa não lê `.env` sozinho: exporte as variáveis ([`.env.example`](.env.example)). Nenhuma é obrigatória.
+
+| Variável | Exemplo | Para quê |
+| :--- | :--- | :--- |
+| `HOST` | `127.0.0.1` | Endereço em que o servidor escuta |
+| `PORT` | `3000` | Porta HTTP |
+| `MISTURA_DADOS` | `dados` | Pasta do banco SQLite e das fotos |
+| `COOKIE_SECURE` | `false` | `true` quando servir por HTTPS |
+| `RUST_LOG` | `mistura_tintas=info` | Nível de log |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  N[Navegador] --> S[Servidor Rust] --> B[(SQLite)]
+  S --> F[Fotos em disco]
 ```
 
-### Variáveis de ambiente opcionais
+## Estrutura
 
-| Variável | Padrão | Descrição |
-| :--- | :--- | :--- |
-| `HOST` | `127.0.0.1` | Endereço de bind do servidor (`0.0.0.0` para rede local/Tailscale) |
-| `PORT` | `3000` | Porta HTTP |
-| `DATABASE_URL` | `sqlite://dados/mistura_tintas.db?mode=rwc` | Caminho do banco SQLite |
-| `UPLOAD_DIR` | `dados/uploads` | Diretório local das fotos redimensionadas dos projetos |
-| `COOKIE_SECURE` | `false` | Defina `true` quando servir atrás de HTTPS em produção |
+```
+src/         código do servidor
+assets/      imagens e JavaScript da interface
+data/        catálogo de cores
+migrations/  esquema do banco
+docs/        especificação, fluxos e diagramas
+```
+
+## Segurança
+
+Veja [SECURITY.md](SECURITY.md). Feito para uso pessoal em rede privada, não para ficar exposto na internet.
+
+## Roadmap
+
+- [ ] Troca de senha e exclusão de conta
+- [ ] Cota de projetos e disco por conta
+- [ ] Testes e `cargo audit` na CI
+- [ ] Backup documentado e testado
+
+## Licença e créditos
+
+Licença ainda não definida. Catálogo de cores baseado na linha Acrilex Acrílica Fosca (marca do respectivo fabricante); ícones Lucide; fontes Instrument Serif e Geist.
 
 ## Documentação e diagramas
 
