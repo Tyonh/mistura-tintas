@@ -521,6 +521,16 @@ pub async fn create_project(
     let mix_paints = bench_to_mix_paints(&owned);
     let can_mix = mix_paints.len() >= 2;
 
+    // Calcula antes da transação: o SQLite só aceita um escritor por vez.
+    let recipes: Vec<_> = extracted
+        .iter()
+        .map(|color| {
+            can_mix
+                .then(|| mixer::calculate_recipe(&color.hex, &mix_paints, DEFAULT_TOTAL_DROPS))
+                .flatten()
+        })
+        .collect();
+
     let mut tx = db.pool().begin().await?;
     let insert_res: Result<(), sqlx::Error> = async {
         sqlx::query(
@@ -535,13 +545,8 @@ pub async fn create_project(
         .execute(&mut *tx)
         .await?;
 
-        for color in &extracted {
+        for (color, recipe) in extracted.iter().zip(&recipes) {
             let color_id = Uuid::new_v4().to_string();
-            let recipe = if can_mix {
-                mixer::calculate_recipe(&color.hex, &mix_paints, DEFAULT_TOTAL_DROPS)
-            } else {
-                None
-            };
             let (recipe_json, match_score) = match &recipe {
                 Some(r) => (
                     serde_json::to_string(r).unwrap_or_else(|_| "{}".to_string()),
@@ -853,9 +858,14 @@ pub async fn recalculate_project_recipes(
     }
 
     let mut updated = 0usize;
+    let recipes: Vec<_> = detail
+        .colors
+        .iter()
+        .map(|c| mixer::calculate_recipe(&c.target_hex, &mix_paints, c.total_drops))
+        .collect();
     let mut tx = db.pool().begin().await?;
-    for color in &detail.colors {
-        if let Some(recipe) = mixer::calculate_recipe(&color.target_hex, &mix_paints, color.total_drops) {
+    for (color, recipe) in detail.colors.iter().zip(recipes) {
+        if let Some(recipe) = recipe {
             let json = serde_json::to_string(&recipe).unwrap_or_else(|_| "{}".to_string());
             sqlx::query(
                 "UPDATE project_colors
