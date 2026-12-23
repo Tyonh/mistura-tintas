@@ -142,10 +142,8 @@ pub async fn app_css(cx: &Cx) -> Result<Response> {
         header::CONTENT_TYPE,
         HeaderValue::from_static("text/css; charset=utf-8"),
     );
-    resp.headers_mut().insert(
-        header::CACHE_CONTROL,
-        HeaderValue::from_static("no-cache"),
-    );
+    resp.headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     Ok(resp)
 }
 
@@ -156,20 +154,16 @@ pub async fn app_js(cx: &Cx) -> Result<Response> {
         header::CONTENT_TYPE,
         HeaderValue::from_static("application/javascript; charset=utf-8"),
     );
-    resp.headers_mut().insert(
-        header::CACHE_CONTROL,
-        HeaderValue::from_static("no-cache"),
-    );
+    resp.headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
     Ok(resp)
 }
 
 #[route(GET "/assets/hero-miniature.jpg")]
 pub async fn hero_miniature_jpg(cx: &Cx) -> Result<Response> {
     let mut resp = HERO_MINIATURE_JPG.to_vec().into_response(cx)?;
-    resp.headers_mut().insert(
-        header::CONTENT_TYPE,
-        HeaderValue::from_static("image/jpeg"),
-    );
+    resp.headers_mut()
+        .insert(header::CONTENT_TYPE, HeaderValue::from_static("image/jpeg"));
     resp.headers_mut().insert(
         header::CACHE_CONTROL,
         HeaderValue::from_static("public, max-age=86400"),
@@ -355,7 +349,11 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
     })
 }
 
-async fn render_login_view(cx: &Cx, email_value: &str, error_msg: Option<&str>) -> Result<Response> {
+async fn render_login_view(
+    cx: &Cx,
+    email_value: &str,
+    error_msg: Option<&str>,
+) -> Result<Response> {
     let status = if error_msg.is_some() {
         StatusCode::UNPROCESSABLE_ENTITY
     } else {
@@ -604,7 +602,9 @@ pub async fn bancada(cx: &Cx) -> Result<Response> {
     };
 
     let total_catalog = catalog::count_paints(db).await.unwrap_or(0);
-    let owned_count = inventory::count_user_paints(db, &user.id).await.unwrap_or(0);
+    let owned_count = inventory::count_user_paints(db, &user.id)
+        .await
+        .unwrap_or(0);
     let families = inventory::list_families(db).await.unwrap_or_default();
     let paints_res = inventory::list_user_bench(db, &user.id, &filter).await;
 
@@ -627,9 +627,8 @@ pub async fn bancada(cx: &Cx) -> Result<Response> {
     } else {
         query.familia.trim().to_string()
     };
-    let has_active_filters = !query.q.trim().is_empty()
-        || !active_family.eq_ignore_ascii_case("todas")
-        || only_owned;
+    let has_active_filters =
+        !query.q.trim().is_empty() || !active_family.eq_ignore_ascii_case("todas") || only_owned;
 
     let somente_str = if only_owned { "minhas" } else { "" };
     let retry_url = build_bancada_url(&query.q, &active_family, somente_str, None);
@@ -1027,7 +1026,9 @@ pub async fn projetos(cx: &Cx) -> Result<Response> {
         Err(redirect) => return Ok(redirect),
     };
     let db = context::<Database>(cx);
-    let owned_count = inventory::count_user_paints(db, &user.id).await.unwrap_or(0);
+    let owned_count = inventory::count_user_paints(db, &user.id)
+        .await
+        .unwrap_or(0);
     let list_res = projects::list_user_projects(db, &user.id).await;
     let (items, load_error) = match list_res {
         Ok(list) => (list, None),
@@ -1372,7 +1373,9 @@ pub async fn projetos_new_post(cx: &Cx, mut multipart: Multipart) -> Result<Resp
 
     match projects::create_project(db, upload_dir, &user.id, &name, &kind, &image_bytes).await {
         Ok(detail) => see_other(format!("/projetos/{}", detail.project.id)).into_response(cx),
-        Err(err) => render_new_project_view(cx, user.email, &name, &kind, Some(err.message())).await,
+        Err(err) => {
+            render_new_project_view(cx, user.email, &name, &kind, Some(err.message())).await
+        }
     }
 }
 
@@ -1427,8 +1430,12 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
     };
 
     let notice_msg = match query.aviso.as_str() {
-        "paleta_salva" => Some("Paleta salva na sua biblioteca. Você já pode aplicá-la em outros projetos."),
-        "mistura_salva" => Some("Mistura salva na sua biblioteca para reutilizar em outros projetos."),
+        "paleta_salva" => {
+            Some("Paleta salva na sua biblioteca. Você já pode aplicá-la em outros projetos.")
+        }
+        "mistura_salva" => {
+            Some("Mistura salva na sua biblioteca para reutilizar em outros projetos.")
+        }
         "paleta_aplicada" => Some("Cores e receitas da paleta aplicadas neste projeto."),
         "mistura_aplicada" => Some("Mistura salva adicionada a este projeto."),
         _ => None,
@@ -1930,10 +1937,7 @@ pub async fn projeto_detail_get(cx: &Cx) -> Result<Response> {
 }
 
 #[route(POST "/projetos/{id}/cores")]
-pub async fn projeto_add_color_post(
-    cx: &Cx,
-    Form(form): Form<AddColorForm>,
-) -> Result<Response> {
+pub async fn projeto_add_color_post(cx: &Cx, Form(form): Form<AddColorForm>) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
         Err(redirect) => return Ok(redirect),
@@ -2009,7 +2013,9 @@ pub async fn projeto_color_batch_post(
 ) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
-        Err(_) => return (StatusCode::UNAUTHORIZED, r#"{"error":"unauthorized"}"#).into_response(cx),
+        Err(_) => {
+            return (StatusCode::UNAUTHORIZED, r#"{"error":"unauthorized"}"#).into_response(cx);
+        }
     };
     let (Some(project_id), Some(color_id)) = (path_param(cx, "id"), path_param(cx, "color_id"))
     else {
@@ -2045,7 +2051,9 @@ pub async fn projeto_color_recipe_post(
 ) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
-        Err(_) => return (StatusCode::UNAUTHORIZED, r#"{"error":"unauthorized"}"#).into_response(cx),
+        Err(_) => {
+            return (StatusCode::UNAUTHORIZED, r#"{"error":"unauthorized"}"#).into_response(cx);
+        }
     };
     let (Some(project_id), Some(color_id)) = (path_param(cx, "id"), path_param(cx, "color_id"))
     else {
@@ -2067,7 +2075,11 @@ pub async fn projeto_color_recipe_post(
             );
             Ok(resp)
         }
-        None => (StatusCode::UNPROCESSABLE_ENTITY, r#"{"error":"invalid_recipe"}"#).into_response(cx),
+        None => (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            r#"{"error":"invalid_recipe"}"#,
+        )
+            .into_response(cx),
     }
 }
 
@@ -2094,10 +2106,8 @@ pub async fn projeto_image_get(cx: &Cx) -> Result<Response> {
     };
 
     let mut resp = bytes.into_response(cx)?;
-    resp.headers_mut().insert(
-        header::CONTENT_TYPE,
-        HeaderValue::from_static("image/png"),
-    );
+    resp.headers_mut()
+        .insert(header::CONTENT_TYPE, HeaderValue::from_static("image/png"));
     resp.headers_mut().insert(
         header::CACHE_CONTROL,
         HeaderValue::from_static("private, max-age=3600"),
@@ -2118,7 +2128,6 @@ pub async fn projeto_delete_post(cx: &Cx) -> Result<Response> {
     }
     see_other("/projetos").into_response(cx)
 }
-
 
 #[derive(Deserialize, Default)]
 pub struct ProjectDetailQuery {
@@ -2191,8 +2200,8 @@ pub async fn projeto_color_save_mix_post(cx: &Cx) -> Result<Response> {
         return see_other("/projetos").into_response(cx);
     };
     let db = context::<Database>(cx);
-    let saved = library::save_mix_from_project_color(db, &user.id, &project_id, &color_id, None)
-        .await?;
+    let saved =
+        library::save_mix_from_project_color(db, &user.id, &project_id, &color_id, None).await?;
     let dest = if saved.is_some() {
         format!("/projetos/{project_id}?aviso=mistura_salva#cor-{color_id}")
     } else {
@@ -2225,10 +2234,7 @@ pub async fn projeto_apply_palette_post(
 }
 
 #[route(POST "/projetos/{id}/aplicar-mistura")]
-pub async fn projeto_apply_mix_post(
-    cx: &Cx,
-    Form(form): Form<ApplyMixForm>,
-) -> Result<Response> {
+pub async fn projeto_apply_mix_post(cx: &Cx, Form(form): Form<ApplyMixForm>) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
         Err(redirect) => return Ok(redirect),
@@ -2239,7 +2245,10 @@ pub async fn projeto_apply_mix_post(
     let db = context::<Database>(cx);
     let added = library::apply_mix_to_project(db, &user.id, &project_id, &form.mix_id).await?;
     let dest = if let Some(color) = added {
-        format!("/projetos/{project_id}?aviso=mistura_aplicada#cor-{}", color.id)
+        format!(
+            "/projetos/{project_id}?aviso=mistura_aplicada#cor-{}",
+            color.id
+        )
     } else {
         format!("/projetos/{project_id}")
     };
@@ -2494,10 +2503,7 @@ pub async fn paleta_delete_post(cx: &Cx) -> Result<Response> {
 }
 
 #[route(POST "/paletas/{id}/aplicar")]
-pub async fn paleta_apply_post(
-    cx: &Cx,
-    Form(form): Form<ApplyToProjectForm>,
-) -> Result<Response> {
+pub async fn paleta_apply_post(cx: &Cx, Form(form): Form<ApplyToProjectForm>) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
         Err(redirect) => return Ok(redirect),
@@ -2530,10 +2536,7 @@ pub async fn mistura_delete_post(cx: &Cx) -> Result<Response> {
 }
 
 #[route(POST "/misturas/{id}/aplicar")]
-pub async fn mistura_apply_post(
-    cx: &Cx,
-    Form(form): Form<ApplyToProjectForm>,
-) -> Result<Response> {
+pub async fn mistura_apply_post(cx: &Cx, Form(form): Form<ApplyToProjectForm>) -> Result<Response> {
     let user = match require_user(cx).await? {
         Ok(u) => u,
         Err(redirect) => return Ok(redirect),

@@ -18,7 +18,9 @@ use topcoat::{
     context::Cx,
     cookie::CookieLayer,
     font::RouterBuilderFontExt,
-    router::{Body, HeaderValue, Next, Router, header, layer, response::Response, tower::TowerLayer},
+    router::{
+        Body, HeaderValue, Next, Router, header, layer, response::Response, tower::TowerLayer,
+    },
     session::SessionTokenStore,
 };
 use tower_http::trace::TraceLayer;
@@ -466,8 +468,14 @@ mod tests {
         let resp = router.handle(req).await;
         assert_eq!(resp.status(), StatusCode::SEE_OTHER);
 
-        assert_eq!(inventory::count_user_paints(&db, &user_a.id).await.unwrap(), 0);
-        assert_eq!(inventory::count_user_paints(&db, &user_b.id).await.unwrap(), 5);
+        assert_eq!(
+            inventory::count_user_paints(&db, &user_a.id).await.unwrap(),
+            0
+        );
+        assert_eq!(
+            inventory::count_user_paints(&db, &user_b.id).await.unwrap(),
+            5
+        );
 
         // Filtros na rota /bancada respondem 200 OK
         for uri in [
@@ -773,7 +781,11 @@ mod tests {
             .await
             .unwrap()
             .unwrap();
-        let renamed = after_batch.colors.iter().find(|c| c.id == color_id).unwrap();
+        let renamed = after_batch
+            .colors
+            .iter()
+            .find(|c| c.id == color_id)
+            .unwrap();
         assert_eq!(renamed.label, "Capa floresta");
         assert_eq!(renamed.total_drops, 40);
 
@@ -798,7 +810,11 @@ mod tests {
         let saved_rec = saved_color.recipe.as_ref().expect("receita custom salva");
         assert_eq!(saved_rec.ingredients.len(), 2);
         assert_eq!(
-            saved_rec.ingredients.iter().map(|i| i.percentage).sum::<u32>(),
+            saved_rec
+                .ingredients
+                .iter()
+                .map(|i| i.percentage)
+                .sum::<u32>(),
             100
         );
 
@@ -828,11 +844,8 @@ mod tests {
             uuid::Uuid::new_v4()
         ));
         let store = auth::AppCookieTokenStore::for_testing();
-        let router = build_router_with_store(
-            db.clone(),
-            projects::UploadDir(upload_dir.clone()),
-            store,
-        );
+        let router =
+            build_router_with_store(db.clone(), projects::UploadDir(upload_dir.clone()), store);
 
         let user = auth::register_user(&db, "paletas@teste.local", "senha12345", "senha12345")
             .await
@@ -844,7 +857,9 @@ mod tests {
             .method("POST")
             .uri("/entrar")
             .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
-            .body(Body::from("email=paletas%40teste.local&password=senha12345"))
+            .body(Body::from(
+                "email=paletas%40teste.local&password=senha12345",
+            ))
             .unwrap();
         let resp = router.handle(req).await;
         let cookie = extract_session_cookie(&resp).expect("cookie");
@@ -872,10 +887,17 @@ mod tests {
         .await
         .unwrap();
 
-        let added = projects::add_project_color(&db, &user.id, &p1.project.id, "Armadura Red", "#9B130B", 20)
-            .await
-            .unwrap()
-            .unwrap();
+        let added = projects::add_project_color(
+            &db,
+            &user.id,
+            &p1.project.id,
+            "Armadura Red",
+            "#9B130B",
+            20,
+        )
+        .await
+        .unwrap()
+        .unwrap();
         let p1_color_count = projects::get_user_project(&db, &user.id, &p1.project.id)
             .await
             .unwrap()
@@ -887,7 +909,10 @@ mod tests {
         // 1. Salvar mistura individual via rota HTTP
         let req = Request::builder()
             .method("POST")
-            .uri(format!("/projetos/{}/cores/{}/salvar-mistura", p1.project.id, added.id))
+            .uri(format!(
+                "/projetos/{}/cores/{}/salvar-mistura",
+                p1.project.id, added.id
+            ))
             .header(header::COOKIE, &cookie)
             .body(Body::empty())
             .unwrap();
@@ -914,8 +939,18 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
 
         // 4. Isolamento: outro usuário não enxerga paletas nem misturas
-        assert!(library::list_saved_palettes(&db, &other_user.id).await.unwrap().is_empty());
-        assert!(library::list_saved_mixes(&db, &other_user.id).await.unwrap().is_empty());
+        assert!(
+            library::list_saved_palettes(&db, &other_user.id)
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            library::list_saved_mixes(&db, &other_user.id)
+                .await
+                .unwrap()
+                .is_empty()
+        );
 
         let mixes = library::list_saved_mixes(&db, &user.id).await.unwrap();
         let palettes = library::list_saved_palettes(&db, &user.id).await.unwrap();

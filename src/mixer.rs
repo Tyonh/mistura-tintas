@@ -246,8 +246,7 @@ pub fn delta_e_2000(c1: Lab, c2: Lab) -> f64 {
         0.5 * (h1_p + h2_p - 360.0)
     };
 
-    let t = 1.0
-        - 0.17 * (h_bar_p - 30.0).to_radians().cos()
+    let t = 1.0 - 0.17 * (h_bar_p - 30.0).to_radians().cos()
         + 0.24 * (2.0 * h_bar_p).to_radians().cos()
         + 0.32 * (3.0 * h_bar_p + 6.0).to_radians().cos()
         - 0.20 * (4.0 * h_bar_p - 63.0).to_radians().cos();
@@ -528,8 +527,13 @@ pub fn calculate_recipe(
     }
 
     // 5. Quantização para gotas inteiras + refino discreto (+1/-1 gota)
-    let (final_indices, final_drops) =
-        quantize_and_refine_drops(&prepared, &best_indices, &best_weights, total_drops, target_lab);
+    let (final_indices, final_drops) = quantize_and_refine_drops(
+        &prepared,
+        &best_indices,
+        &best_weights,
+        total_drops,
+        target_lab,
+    );
 
     let float_w: Vec<f64> = final_drops.iter().map(|&d| f64::from(d)).collect();
     let mixed_rgb = mix_prepared(&prepared, &final_indices, &float_w);
@@ -667,41 +671,50 @@ fn select_candidates(prepared: &[PreparedPaint<'_>], target_lab: Lab, limit: usi
     let mut chosen: Vec<usize> = Vec::with_capacity(limit);
 
     // 1. Mais clara e mais escura (Branco / Preto)
-    if let Some((idx, _)) = prepared
-        .iter()
-        .enumerate()
-        .max_by(|a, b| a.1.lab.l.partial_cmp(&b.1.lab.l).unwrap_or(std::cmp::Ordering::Equal))
-    {
+    if let Some((idx, _)) = prepared.iter().enumerate().max_by(|a, b| {
+        a.1.lab
+            .l
+            .partial_cmp(&b.1.lab.l)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    }) {
         chosen.push(idx);
     }
-    if let Some((idx, _)) = prepared
-        .iter()
-        .enumerate()
-        .min_by(|a, b| a.1.lab.l.partial_cmp(&b.1.lab.l).unwrap_or(std::cmp::Ordering::Equal))
+    if let Some((idx, _)) = prepared.iter().enumerate().min_by(|a, b| {
+        a.1.lab
+            .l
+            .partial_cmp(&b.1.lab.l)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    }) && !chosen.contains(&idx)
     {
-        if !chosen.contains(&idx) {
-            chosen.push(idx);
-        }
+        chosen.push(idx);
     }
 
     // 2. Extremos cromáticos (+a, -a, +b, -b) para garantir alcance de mistura (ex.: Azul + Amarelo -> Verde)
     let extrema = [
-        prepared
-            .iter()
-            .enumerate()
-            .max_by(|x, y| x.1.lab.a.partial_cmp(&y.1.lab.a).unwrap_or(std::cmp::Ordering::Equal)),
-        prepared
-            .iter()
-            .enumerate()
-            .min_by(|x, y| x.1.lab.a.partial_cmp(&y.1.lab.a).unwrap_or(std::cmp::Ordering::Equal)),
-        prepared
-            .iter()
-            .enumerate()
-            .max_by(|x, y| x.1.lab.b.partial_cmp(&y.1.lab.b).unwrap_or(std::cmp::Ordering::Equal)),
-        prepared
-            .iter()
-            .enumerate()
-            .min_by(|x, y| x.1.lab.b.partial_cmp(&y.1.lab.b).unwrap_or(std::cmp::Ordering::Equal)),
+        prepared.iter().enumerate().max_by(|x, y| {
+            x.1.lab
+                .a
+                .partial_cmp(&y.1.lab.a)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
+        prepared.iter().enumerate().min_by(|x, y| {
+            x.1.lab
+                .a
+                .partial_cmp(&y.1.lab.a)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
+        prepared.iter().enumerate().max_by(|x, y| {
+            x.1.lab
+                .b
+                .partial_cmp(&y.1.lab.b)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
+        prepared.iter().enumerate().min_by(|x, y| {
+            x.1.lab
+                .b
+                .partial_cmp(&y.1.lab.b)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
     ];
     for ext in extrema.into_iter().flatten() {
         if !chosen.contains(&ext.0) {
@@ -729,12 +742,19 @@ fn select_candidates(prepared: &[PreparedPaint<'_>], target_lab: Lab, limit: usi
     chosen
 }
 
-fn optimize_pair(prepared: &[PreparedPaint<'_>], a: usize, b: usize, target_lab: Lab) -> (f64, f64) {
+fn optimize_pair(
+    prepared: &[PreparedPaint<'_>],
+    a: usize,
+    b: usize,
+    target_lab: Lab,
+) -> (f64, f64) {
     let mut best_r = 0.5_f64;
     let mut best_de = f64::INFINITY;
 
     // Busca grossa incluindo extremos (2% e 5%) para captar 1 gota de Preto/Branco em lotes de 20-40 gotas
-    for r in [0.02, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95, 0.98] {
+    for r in [
+        0.02, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95, 0.98,
+    ] {
         let rgb = mix_prepared(prepared, &[a, b], &[r, 1.0 - r]);
         let de = delta_e_2000(target_lab, rgb.to_lab());
         if de < best_de {
@@ -771,7 +791,10 @@ fn coordinate_descent(
     target_lab: Lab,
 ) -> (f64, Vec<f64>) {
     normalize_weights(&mut weights);
-    let mut best_de = delta_e_2000(target_lab, mix_prepared(prepared, indices, &weights).to_lab());
+    let mut best_de = delta_e_2000(
+        target_lab,
+        mix_prepared(prepared, indices, &weights).to_lab(),
+    );
     let mut step = 0.16_f64;
 
     for _ in 0..7 {
@@ -963,11 +986,17 @@ mod tests {
 
     #[test]
     fn rgb_ks_roundtrip_is_accurate() {
-        for hex in ["#FFFFFF", "#1D1B18", "#E6332B", "#F5EE47", "#42B6E2", "#3C5383", "#6B8E23"] {
+        for hex in [
+            "#FFFFFF", "#1D1B18", "#E6332B", "#F5EE47", "#42B6E2", "#3C5383", "#6B8E23",
+        ] {
             let rgb = Rgb::from_hex(hex).unwrap();
             let back = optical_density_to_rgb(&rgb.to_optical_density());
             let de = delta_e_2000(rgb.to_lab(), back.to_lab());
-            assert!(de < 1.2, "roundtrip para {hex} falhou: got {}, dE={de}", back.to_hex());
+            assert!(
+                de < 1.2,
+                "roundtrip para {hex} falhou: got {}, dE={de}",
+                back.to_hex()
+            );
         }
     }
 
@@ -1006,8 +1035,8 @@ mod tests {
 
         for total_drops in [10_u32, 20, 40] {
             // Alvo verde folha (não existe pronto no inventário!)
-            let recipe = calculate_recipe("#4B8B3B", &inventory, total_drops)
-                .expect("receita calculada");
+            let recipe =
+                calculate_recipe("#4B8B3B", &inventory, total_drops).expect("receita calculada");
 
             assert!(!recipe.ingredients.is_empty());
             assert!(recipe.ingredients.len() <= 4);
@@ -1063,7 +1092,11 @@ mod tests {
             vec![39, 1],
         ] {
             let pcts = drops_to_percentages(&case);
-            assert_eq!(pcts.iter().sum::<u32>(), 100, "falha em {case:?} -> {pcts:?}");
+            assert_eq!(
+                pcts.iter().sum::<u32>(),
+                100,
+                "falha em {case:?} -> {pcts:?}"
+            );
         }
     }
 
@@ -1071,7 +1104,13 @@ mod tests {
     fn real_six_paint_acrilex_kit_matches_dark_red_and_khaki_accurately() {
         let kit = vec![
             paint("501", "Azul Turquesa", "Azuis", "#3C5383", 1.05),
-            paint("505", "Amarelo Ouro", "Laranjas e Pêssegos", "#FDBA11", 0.95),
+            paint(
+                "505",
+                "Amarelo Ouro",
+                "Laranjas e Pêssegos",
+                "#FDBA11",
+                0.95,
+            ),
             paint("507", "Vermelho Fogo", "Vermelhos e Rosas", "#E54A34", 1.05),
             paint("513", "Verde Musgo", "Verdes", "#496836", 1.15),
             paint("519", "Branco", "Brancos e Neutros", "#FFFFFF", 0.75),

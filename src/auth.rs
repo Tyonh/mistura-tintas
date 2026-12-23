@@ -1,16 +1,16 @@
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use argon2::Argon2;
 use argon2::password_hash::rand_core::OsRng;
 use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
-use argon2::Argon2;
+use tokio::sync::Semaphore;
 use topcoat::{
     Result,
     context::Cx,
     cookie::{Cookie, Cookies, SameSite, cookies},
     session::{self, Token, TokenStore, TokenStoreFuture},
 };
-use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 use crate::db::Database;
@@ -188,15 +188,14 @@ pub async fn register_user(
     let id = Uuid::new_v4().to_string();
     let created_at = now_unix().to_string();
 
-    let res = sqlx::query(
-        "INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
-    )
-    .bind(&id)
-    .bind(&email)
-    .bind(&password_hash)
-    .bind(&created_at)
-    .execute(db.pool())
-    .await;
+    let res =
+        sqlx::query("INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?)")
+            .bind(&id)
+            .bind(&email)
+            .bind(&password_hash)
+            .bind(&created_at)
+            .execute(db.pool())
+            .await;
 
     match res {
         Ok(_) => Ok(User { id, email }),
@@ -213,13 +212,12 @@ pub async fn authenticate_user(
     password: &str,
 ) -> std::result::Result<User, AuthError> {
     let email = normalize_email(raw_email).ok_or(AuthError::InvalidCredentials)?;
-    let row: Option<(String, String, String)> = sqlx::query_as(
-        "SELECT id, email, password_hash FROM users WHERE email = ?",
-    )
-    .bind(&email)
-    .fetch_optional(db.pool())
-    .await
-    .map_err(|e| AuthError::Internal(e.to_string()))?;
+    let row: Option<(String, String, String)> =
+        sqlx::query_as("SELECT id, email, password_hash FROM users WHERE email = ?")
+            .bind(&email)
+            .fetch_optional(db.pool())
+            .await
+            .map_err(|e| AuthError::Internal(e.to_string()))?;
 
     let owned_password = password.to_string();
     let stored = row.as_ref().map(|(_, _, hash)| hash.clone());

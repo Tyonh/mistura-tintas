@@ -57,7 +57,9 @@ impl ProjectError {
             Self::ImageTooLarge => "A imagem ultrapassa o limite de 10 MB.",
             Self::ImageDimensionsTooLarge => "A imagem é grande demais. Use até 50 megapixels.",
             Self::InvalidImageFormat => "Formato não aceito. Envie apenas JPG, PNG ou WebP.",
-            Self::DecodeFailed => "Não foi possível ler esta imagem. Tente outro arquivo JPG, PNG ou WebP.",
+            Self::DecodeFailed => {
+                "Não foi possível ler esta imagem. Tente outro arquivo JPG, PNG ou WebP."
+            }
             Self::StorageFailed(_) => "Falha ao salvar a imagem no servidor. Tente novamente.",
             Self::Database(_) => "Erro interno ao salvar o projeto. Tente novamente.",
         }
@@ -133,7 +135,10 @@ pub fn validate_and_resize_image(bytes: &[u8]) -> Result<DynamicImage, ProjectEr
     }
 
     let format = image::guess_format(bytes).map_err(|_| ProjectError::InvalidImageFormat)?;
-    if !matches!(format, ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP) {
+    if !matches!(
+        format,
+        ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP
+    ) {
         return Err(ProjectError::InvalidImageFormat);
     }
 
@@ -186,7 +191,14 @@ pub fn extract_essential_colors(img: &DynamicImage) -> Vec<ExtractedColor> {
         for y in [0, h.saturating_sub(1)] {
             let p = rgba.get_pixel(x, y);
             if p[3] >= 128 {
-                border_labs.push(Rgb { r: p[0], g: p[1], b: p[2] }.to_lab());
+                border_labs.push(
+                    Rgb {
+                        r: p[0],
+                        g: p[1],
+                        b: p[2],
+                    }
+                    .to_lab(),
+                );
             }
         }
     }
@@ -197,7 +209,12 @@ pub fn extract_essential_colors(img: &DynamicImage) -> Vec<ExtractedColor> {
         if p[3] < 128 {
             continue;
         }
-        let lab = Rgb { r: p[0], g: p[1], b: p[2] }.to_lab();
+        let lab = Rgb {
+            r: p[0],
+            g: p[1],
+            b: p[2],
+        }
+        .to_lab();
         let mut weight = 1.0_f64;
         if let Some(bg) = border_bg
             && mixer::delta_e_2000(lab, bg) < 8.0
@@ -320,7 +337,8 @@ pub fn extract_essential_colors(img: &DynamicImage) -> Vec<ExtractedColor> {
     merged.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
 
     // Converte centróides CIELAB para hex sRGB e atribui nomes descritivos em português
-    let mut name_counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut name_counts: std::collections::HashMap<String, usize> =
+        std::collections::HashMap::new();
     merged
         .into_iter()
         .map(|(lab, _)| {
@@ -670,13 +688,12 @@ pub async fn get_user_project_image_path(
     user_id: &str,
     project_id: &str,
 ) -> Result<Option<PathBuf>, sqlx::Error> {
-    let row: Option<(String,)> = sqlx::query_as(
-        "SELECT image_path FROM projects WHERE id = ? AND user_id = ?",
-    )
-    .bind(project_id)
-    .bind(user_id)
-    .fetch_optional(db.pool())
-    .await?;
+    let row: Option<(String,)> =
+        sqlx::query_as("SELECT image_path FROM projects WHERE id = ? AND user_id = ?")
+            .bind(project_id)
+            .bind(user_id)
+            .fetch_optional(db.pool())
+            .await?;
 
     Ok(row.map(|(file,)| upload_dir.path().join(file)))
 }
@@ -687,13 +704,12 @@ pub async fn delete_user_project(
     user_id: &str,
     project_id: &str,
 ) -> Result<bool, sqlx::Error> {
-    let row: Option<(String,)> = sqlx::query_as(
-        "SELECT image_path FROM projects WHERE id = ? AND user_id = ?",
-    )
-    .bind(project_id)
-    .bind(user_id)
-    .fetch_optional(db.pool())
-    .await?;
+    let row: Option<(String,)> =
+        sqlx::query_as("SELECT image_path FROM projects WHERE id = ? AND user_id = ?")
+            .bind(project_id)
+            .bind(user_id)
+            .fetch_optional(db.pool())
+            .await?;
 
     let Some((image_file,)) = row else {
         return Ok(false);
@@ -1000,9 +1016,9 @@ mod tests {
         let mut img: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::new(width, height);
         for (x, y, px) in img.enumerate_pixels_mut() {
             *px = match (x < width / 2, y < height / 2) {
-                (true, true) => Rgba([220, 40, 40, 255]),   // Vermelho
-                (false, true) => Rgba([40, 140, 60, 255]), // Verde
-                (true, false) => Rgba([35, 85, 195, 255]), // Azul
+                (true, true) => Rgba([220, 40, 40, 255]),    // Vermelho
+                (false, true) => Rgba([40, 140, 60, 255]),   // Verde
+                (true, false) => Rgba([35, 85, 195, 255]),   // Azul
                 (false, false) => Rgba([245, 210, 45, 255]), // Amarelo
             };
         }

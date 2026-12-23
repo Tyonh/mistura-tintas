@@ -37,8 +37,7 @@ impl Database {
     }
 
     pub async fn connect_in_memory() -> Result<Self, sqlx::Error> {
-        let opts = SqliteConnectOptions::from_str("sqlite::memory:")?
-            .foreign_keys(true);
+        let opts = SqliteConnectOptions::from_str("sqlite::memory:")?.foreign_keys(true);
 
         let pool = SqlitePoolOptions::new()
             .max_connections(1)

@@ -33,7 +33,10 @@ impl RateLimiter {
 
     /// Zera o contador de `key` (ex.: depois de um login correto).
     pub fn clear(&self, key: &str) {
-        self.hits.lock().unwrap_or_else(|e| e.into_inner()).remove(key);
+        self.hits
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(key);
     }
 }
 

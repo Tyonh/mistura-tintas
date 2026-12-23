@@ -78,21 +78,18 @@ pub struct BenchFilter {
 }
 
 pub async fn list_families(db: &Database) -> Result<Vec<String>, sqlx::Error> {
-    let rows: Vec<(String,)> = sqlx::query_as(
-        "SELECT DISTINCT family FROM paints ORDER BY family ASC",
-    )
-    .fetch_all(db.pool())
-    .await?;
+    let rows: Vec<(String,)> =
+        sqlx::query_as("SELECT DISTINCT family FROM paints ORDER BY family ASC")
+            .fetch_all(db.pool())
+            .await?;
     Ok(rows.into_iter().map(|(f,)| f).collect())
 }
 
 pub async fn count_user_paints(db: &Database, user_id: &str) -> Result<i64, sqlx::Error> {
-    let (count,): (i64,) = sqlx::query_as(
-        "SELECT COUNT(*) FROM user_paints WHERE user_id = ?",
-    )
-    .bind(user_id)
-    .fetch_one(db.pool())
-    .await?;
+    let (count,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM user_paints WHERE user_id = ?")
+        .bind(user_id)
+        .fetch_one(db.pool())
+        .await?;
     Ok(count)
 }
 
@@ -153,7 +150,10 @@ pub async fn list_user_bench(
 }
 
 #[allow(dead_code)]
-pub async fn list_owned_paints(db: &Database, user_id: &str) -> Result<Vec<BenchPaint>, sqlx::Error> {
+pub async fn list_owned_paints(
+    db: &Database,
+    user_id: &str,
+) -> Result<Vec<BenchPaint>, sqlx::Error> {
     sqlx::query_as::<_, BenchPaint>(
         "SELECT
             p.id,
@@ -239,14 +239,12 @@ pub async fn set_paint_strength(
     };
 
     let override_val = level.override_for(base_strength);
-    sqlx::query(
-        "UPDATE user_paints SET strength_override = ? WHERE user_id = ? AND paint_id = ?",
-    )
-    .bind(override_val)
-    .bind(user_id)
-    .bind(paint_id)
-    .execute(db.pool())
-    .await?;
+    sqlx::query("UPDATE user_paints SET strength_override = ? WHERE user_id = ? AND paint_id = ?")
+        .bind(override_val)
+        .bind(user_id)
+        .bind(paint_id)
+        .execute(db.pool())
+        .await?;
 
     Ok(true)
 }

@@ -157,13 +157,12 @@ pub async fn save_palette_from_project(
     project_id: &str,
     custom_name: Option<&str>,
 ) -> Result<Option<SavedPaletteView>, sqlx::Error> {
-    let project_name: Option<String> = sqlx::query_scalar(
-        "SELECT name FROM projects WHERE id = ?1 AND user_id = ?2",
-    )
-    .bind(project_id)
-    .bind(user_id)
-    .fetch_optional(db.pool())
-    .await?;
+    let project_name: Option<String> =
+        sqlx::query_scalar("SELECT name FROM projects WHERE id = ?1 AND user_id = ?2")
+            .bind(project_id)
+            .bind(user_id)
+            .fetch_optional(db.pool())
+            .await?;
 
     let Some(project_name) = project_name else {
         return Ok(None);
