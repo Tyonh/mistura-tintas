@@ -9,6 +9,7 @@ Os diagramas visuais deste projeto foram estruturados com a skill **`diagram-des
 | **Arquitetura geral** | Architecture | `docs/diagrams/architecture.html` | Cliente web/celular, servidor Rust (Axum + Topcoat + Tokio), extrator CIELAB, motor subtrativo Beer-Lambert (10 bandas + CIEDE2000) e persistência local (SQLite WAL + disco) |
 | **Fluxo principal** | Flowchart | `docs/diagrams/main-flow.html` | Jornada do pintor: login, marcação da bancada Acrilex (95 cores), upload de foto, extração/conta-gotas, cálculo de gotas + %, alerta de tinta faltante e prato interativo |
 | **Modelo de dados** | Database schema | `docs/diagrams/data-model.html` | Tabelas físicas SQLite (`users`, `paints`, `user_paints`, `projects`, `project_colors`), tipos SQL, FKs por coluna e regras `ON DELETE` |
+| **Motor de mistura** | Steps | `docs/diagrams/mixing-engine.html` | Cinco etapas da foto à receita: upload, extração de cores, motor subtrativo Beer-Lambert, ajuste por CIEDE2000 e receita em gotas. Versões em PNG em `docs/img/` |
 
 ## Matriz de estados por tela
 

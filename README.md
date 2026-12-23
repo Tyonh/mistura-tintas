@@ -4,6 +4,50 @@ Aplicativo web responsivo em **Rust** para artistas, artesãos e pintores de min
 
 > **Status:** MVP completo e funcional em ambiente local (hospedagem/subdomínio a definir).
 
+## Conheça o sistema
+
+> As capturas abaixo usam uma conta de demonstração, uma ilustração gerada para o teste e dados fictícios.
+
+### Do pote à receita em cinco etapas
+
+![Motor de mistura em cinco etapas: foto, cores, motor subtrativo, ajuste e receita](docs/img/diagrama-mixing-engine.png)
+
+### 1. Projeto com foto e receitas em gotas
+
+Envie a foto (pintura, tela ou miniatura) e receba de 4 a 8 cores essenciais, cada uma com a receita em **gotas inteiras e porcentagens**, a barra proporcional, o selo de fidelidade e o comparativo `Alvo vs Mistura`. O conta-gotas permite pescar qualquer detalhe direto na imagem.
+
+![Projeto com a foto, a paleta rápida e os cartões de receita](docs/img/projeto-receitas.png)
+
+### 2. Prato de mistura interativo
+
+Ajuste `+1 / -1` gota, troque o lote (`10`, `20` ou `40` gotas) e veja a cor da mistura e a fidelidade mudarem na hora. Quando gostar, salve a receita no caderno do projeto.
+
+![Prato de mistura com ajuste de gotas em tempo real](docs/img/prato-de-mistura.png)
+
+### 3. Minha Bancada
+
+Marque os potes Acrilex que você tem (95 cores oficiais), filtre por família e calibre a força de tingimento de cada pote. As receitas usam **só o que está na sua bancada**.
+
+![Minha Bancada com os potes Acrilex marcados e a força de tingimento](docs/img/bancada.png)
+
+### 4. Projetos e novo projeto
+
+| Lista de projetos | Novo projeto |
+| :---: | :---: |
+| ![Lista de projetos com miniatura e total de cores](docs/img/projetos.png) | ![Tela de novo projeto com envio de foto](docs/img/novo-projeto.png) |
+
+### 5. Paletas e misturas salvas
+
+Guarde a paleta inteira de um projeto, ou uma mistura individual, e reaplique em novos projetos.
+
+![Paletas e Misturas Salvas](docs/img/paletas.png)
+
+### 6. No celular, ao lado dos potes
+
+O layout é pensado para o celular apoiado na bancada.
+
+<img src="docs/img/celular-projeto.png" alt="Projeto aberto no celular" width="280">
+
 ## Funcionalidades
 
 - **Contas individuais e sessões seguras:** cadastro, login e logout com hash `argon2id` e sessões `HttpOnly` / `SameSite=Lax`.
@@ -58,11 +102,24 @@ HOST=0.0.0.0 PORT=3080 cargo run
 
 ## Documentação e diagramas
 
+Diagramas feitos com a skill `diagram-design`, na paleta editorial do projeto. Os arquivos HTML em `docs/diagrams/` são interativos; as imagens abaixo são as versões estáticas.
+
+### Arquitetura
+
+![Arquitetura: cliente web, servidor Rust com extrator CIELAB e motor Beer-Lambert, e dados locais](docs/img/diagrama-architecture.png)
+
+### Fluxo principal
+
+![Fluxo principal: da foto de referência à receita em gotas e porcentagens](docs/img/diagrama-main-flow.png)
+
+### Modelo de dados
+
+![Modelo de dados SQLite](docs/img/diagrama-data-model.png)
+
+### Documentos
+
 - [Especificação (SDD)](docs/SPEC.md)
 - [Fluxos e matriz de estados](docs/FLOWS.md)
 - [Guia visual e tokens de design](docs/DESIGN.md)
 - [Fila de tarefas concluídas (`T-01` a `T-08`)](docs/TASKS.md)
-- **Diagramas interativos HTML/SVG** (criados com a paleta editorial do projeto):
-  - [Arquitetura do sistema](docs/diagrams/architecture.html)
-  - [Fluxo principal](docs/diagrams/main-flow.html)
-  - [Modelo de dados SQLite](docs/diagrams/data-model.html)
+- Diagramas interativos HTML/SVG: [arquitetura](docs/diagrams/architecture.html), [fluxo principal](docs/diagrams/main-flow.html), [modelo de dados](docs/diagrams/data-model.html), [motor de mistura](docs/diagrams/mixing-engine.html)

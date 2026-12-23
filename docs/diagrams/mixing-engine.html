@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motor de Mistura · Mistura Tintas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f7f5f0;
+      --color-ink:    #1f2430;
+      --color-muted:  #525c6e;
+      --color-accent: #b84a27;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', Georgia, serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Etapas · Mistura Tintas</p>
+    <h1>Como a Foto Vira Receita em Gotas</h1>
+
+    <div class="diagram-container">
+<svg viewBox="0 100 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mixing-engine-title mixing-engine-desc">
+<title id="mixing-engine-title">Motor de mistura em cinco etapas</title>
+<desc id="mixing-engine-desc">Da foto de referência à receita em gotas: extração de cores, motor subtrativo Beer-Lambert, ajuste por CIEDE2000 e receita final.</desc>
+<rect x="0" y="100" width="960" height="320" fill="#f7f5f0"/>
+<rect x="40" y="140" width="176" height="48" fill="rgba(31,36,48,0.05)"/>
+<rect x="216" y="140" width="176" height="48" fill="rgba(31,36,48,0.09)"/>
+<rect x="392" y="140" width="176" height="48" fill="rgba(184,74,39,0.10)"/>
+<line x1="392" y1="140" x2="568" y2="140" stroke="#b84a27" stroke-width="1"/><line x1="392" y1="188" x2="568" y2="188" stroke="#b84a27" stroke-width="1"/>
+<rect x="568" y="140" width="176" height="48" fill="rgba(31,36,48,0.09)"/>
+<rect x="744" y="140" width="176" height="48" fill="rgba(31,36,48,0.05)"/>
+<circle cx="128" cy="164" r="36" fill="#f7f5f0"/>
+<circle cx="128" cy="164" r="36" fill="none" stroke="#1f2430" stroke-width="1.2"/>
+<text x="128" y="171" fill="#1f2430" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">01</text>
+<text x="128" y="272" fill="#1f2430" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Foto</text>
+<text x="128" y="296" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Upload validado e</text>
+<text x="128" y="314" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">redimensionado a 800 px</text>
+<circle cx="304" cy="164" r="36" fill="#f7f5f0"/>
+<circle cx="304" cy="164" r="36" fill="none" stroke="#1f2430" stroke-width="1.2"/>
+<text x="304" y="171" fill="#1f2430" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">02</text>
+<text x="304" y="272" fill="#1f2430" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Cores</text>
+<text x="304" y="296" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 a 8 cores essenciais</text>
+<text x="304" y="314" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k-means++ em CIELAB</text>
+<circle cx="480" cy="164" r="36" fill="#f7f5f0"/>
+<circle cx="480" cy="164" r="36" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/>
+<text x="480" y="171" fill="#b84a27" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">03</text>
+<text x="480" y="272" fill="#b84a27" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Motor subtrativo</text>
+<text x="480" y="296" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Beer-Lambert em 10 bandas</text>
+<text x="480" y="314" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">só com a sua bancada</text>
+<circle cx="656" cy="164" r="36" fill="#f7f5f0"/>
+<circle cx="656" cy="164" r="36" fill="none" stroke="#1f2430" stroke-width="1.2"/>
+<text x="656" y="171" fill="#1f2430" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">04</text>
+<text x="656" y="272" fill="#1f2430" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ajuste</text>
+<text x="656" y="296" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Erro medido por CIEDE2000</text>
+<text x="656" y="314" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gotas inteiras 10/20/40</text>
+<circle cx="832" cy="164" r="36" fill="#f7f5f0"/>
+<circle cx="832" cy="164" r="36" fill="none" stroke="#1f2430" stroke-width="1.2"/>
+<text x="832" y="171" fill="#1f2430" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">05</text>
+<text x="832" y="272" fill="#1f2430" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Receita</text>
+<text x="832" y="296" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Gotas e % no prato ao vivo</text>
+<text x="832" y="314" fill="#525c6e" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">salva no caderno</text>
+<line x1="24" y1="360" x2="936" y2="360" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+<circle cx="36" cy="388" r="8" fill="#f7f5f0" stroke="#1f2430" stroke-width="1.2"/><text x="52" y="392" fill="#525c6e" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ETAPA</text>
+<circle cx="140" cy="388" r="8" fill="rgba(184,74,39,0.08)" stroke="#b84a27" stroke-width="1.2"/><text x="156" y="392" fill="#b84a27" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em">ETAPA CENTRAL</text>
+<text x="936" y="392" fill="#525c6e" font-size="12" font-style="italic" font-family="'Instrument Serif', Georgia, serif" text-anchor="end">O espaçamento mostra a ordem, não o tempo.</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>
